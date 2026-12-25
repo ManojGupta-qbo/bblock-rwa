@@ -4,13 +4,13 @@ service cloud.firestore {
     function signed() { return request.auth != null; }
     function em() { return signed() && request.auth.token.get('email', null) != null && request.auth.token.get('email_verified', false) == true ? request.auth.token.email.lower() : '-'; }
     function ph() { return signed() ? request.auth.token.get('phone_number', '-') : '-'; }
-    function staff() { return em() != '-' && exists(/databases/$(db)/documents/staff/$(em())); }
-    function role() { return staff() ? get(/databases/$(db)/documents/staff/$(em())).data.role : ''; }
+    function sKey() { return em() != '-' && exists(/databases/$(db)/documents/staff/$(em())) ? em() : (ph() != '-' && exists(/databases/$(db)/documents/staff/$(ph())) ? ph() : '-'); }
+    function role() { return sKey() != '-' ? get(/databases/$(db)/documents/staff/$(sKey())).data.role : ''; }
     function official() { return role() in ['admin', 'bearer', 'staff']; }
     function admin() { return role() == 'admin'; }
 
     match /staff/{e} {
-      allow read: if signed() && (e == em() || official());
+      allow read: if signed() && (e == em() || e == ph() || official());
       allow write: if admin();
     }
     match /st/{k} { allow read, write: if official(); }

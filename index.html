@@ -506,7 +506,7 @@ V.settings=()=>{const s=S.settings;return `<h1>Settings</h1><div class="grid2" s
   <section class="card" style="margin-top:20px"><h2>Roles and delegation</h2><p class="small mute">Office bearers change after their term: set the end date and access stops on its own.</p><div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Term ends</th><th>Delegate edit rights</th></tr></thead><tbody>
    ${S.users.map((u,i)=>`<tr><td data-l="Name">${esc(u.name)}<br><span class="small mute">${esc(u.email)}</span></td><td data-l="Role">${u.role==='admin'?'Admin / President':`<select data-act-input="role" data-i="${i}">${['bearer','staff','member'].map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${ROLE[r]}</option>`).join('')}</select>`}</td>
    <td data-l="Term ends">${u.role==='member'?'—':`<input type="date" value="${esc(u.term)}" data-act-input="term" data-i="${i}">`}</td><td data-l="Delegate">${u.role==='bearer'?`<select data-act-input="dele" data-i="${i}"><option value="">None</option><option value="all" ${u.delegate&&u.delegate.scope==='all'?'selected':''}>All members, to 31 Mar 2027</option>${streets().map(([st])=>`<option value="${esc(st)}" ${u.delegate&&u.delegate.scope===st?'selected':''}>${esc(sName(st))} only</option>`).join('')}</select>`:'—'}</td></tr>`).join('')}</tbody></table></div>
-   <form data-form="newuser" class="grid2" style="margin-top:12px"><input id="nun" placeholder="Name" required><input id="nue" type="email" placeholder="Email" required><select id="nur"><option value="bearer">Office bearer</option><option value="staff">Office staff</option><option value="member">Member</option></select><input id="nua" list="ulist3" placeholder="Address (members)"><datalist id="ulist3">${S.units.map(u=>`<option value="${esc(u.disp)}">`).join('')}</datalist><button>Add user (password: welcome123)</button></form></section>
+   <form data-form="newuser" class="grid2" style="margin-top:12px"><input id="nun" placeholder="Name" required><input id="nue" type="email" placeholder="Google email"><input id="nup" inputmode="tel" placeholder="Mobile (10 digits)"><select id="nur"><option value="bearer">Office bearer</option><option value="staff">Office staff</option><option value="member">Member</option></select><input id="nua" list="ulist3" placeholder="Address (members)"><datalist id="ulist3">${S.units.map(u=>`<option value="${esc(u.disp)}">`).join('')}</datalist><button>Add user</button></form></section>
   <section class="card" style="margin-top:20px"><h2>Audit log</h2>${S.audit.slice(0,12).map(a=>`<p class="small">${esc(a.at)} · ${esc(a.by)} · ${esc(a.t)}</p>`).join('')||'<p class="mute">No changes yet.</p>'}</section>`};
 
 const byDisp=d=>S.units.find(u=>u.disp.toLowerCase()===String(d).trim().toLowerCase());
@@ -639,7 +639,7 @@ const F={
  bank:f=>{const s=S.settings;s.vpa=f.querySelector('#bvpa').value.trim();s.acct={name:f.querySelector('#ban').value.trim(),no:f.querySelector('#bno').value.trim(),ifsc:f.querySelector('#bif').value.trim().toUpperCase(),bank:f.querySelector('#bbk').value.trim()};s.limit=+f.querySelector('#blim').value;log('Changed bank/UPI settings');render();toast('Saved')},
  newfund:f=>{S.funds.push({id:'f'+S.seq++,name:f.querySelector('#nf').value.trim(),target:+f.querySelector('#nt').value,open:true});log('Added fund');render()},
  newuser:f=>{const r=f.querySelector('#nur').value,u=byDisp(f.querySelector('#nua').value);if(r==='member'&&!u){toast('Members need an address');return}
-   S.users.push({email:f.querySelector('#nue').value.trim(),pass:'welcome123',name:f.querySelector('#nun').value.trim(),role:r,title:ROLE[r],unit:u?u.id:null,term:r==='member'?'':'2027-03-31'});log('Added user');render();toast('User added')}
+   if(!f.querySelector('#nue').value.trim()&&String(f.querySelector('#nup').value).replace(/\D/g,'').length!==10){toast('Give a Google email or a 10-digit mobile');return}S.users.push({email:f.querySelector('#nue').value.trim().toLowerCase(),phone:String(f.querySelector('#nup').value).replace(/\D/g,'').slice(-10),pass:'',name:f.querySelector('#nun').value.trim(),role:r,title:ROLE[r],unit:u?u.id:null,term:r==='member'?'':'2027-03-31'});log('Added user');render();toast('User added')}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=A[b.dataset.act];if(f){if(b.tagName==='BUTTON'||b.tagName==='TR'||b.classList.contains('ovl'))f(b.dataset,b,e)}});
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();(F[f.dataset.form]||(()=>{}))(f)});
@@ -884,14 +884,14 @@ async function pubOfficial(){if(!stReady||stEmpty)return;const ops=[];
     if(UPUB[u.id]!==vj+kj){UPUB[u.id]=vj+kj;ops.push(['set','units/'+u.id,{keys,v:vj}])}
     keys.forEach(k=>{const usr=S.users.find(x=>x.role==='member'&&x.unit===u.id&&(p91(x.phone)===k||mails(x.email).includes(k)));const t=u.tphone&&p91(u.tphone)===k;dirNow[k]={unit:u.id,name:usr?usr.name:(t?u.tenant:u.owner)||'Resident',title:usr?usr.title:(t?'Member (tenant)':'Member')}})});
   for(const k in dirNow){const j=JSON.stringify(dirNow[k]);if(DPUB[k]!==j){DPUB[k]=j;ops.push(['set','dir/'+k,dirNow[k]])}}
-  if(isAdm()){const now={};S.users.filter(u=>u.role!=='member'&&u.email).forEach(u=>{now[u.email.toLowerCase()]={role:u.role,name:u.name,title:u.title||'',term:u.term||''}});
+  if(isAdm()){const now={};S.users.filter(u=>u.role!=='member').forEach(u=>{const v={role:u.role,name:u.name,title:u.title||'',term:u.term||''};if(u.email)now[u.email.toLowerCase()]=v;const pp=p91(u.phone);if(pp)now[pp]=v});
     for(const e in now){const j=JSON.stringify(now[e]);if(SPUB[e]!==j){SPUB[e]=j;ops.push(['set','staff/'+e,now[e]])}}
     for(const e in SPUB){if(!now[e]&&SPUB[e]!=='gone'){SPUB[e]='gone';ops.push(['del','staff/'+e])}}}
   if(ops.length)await FB.batch(ops)}
 function stIn(docs){STC={};docs.forEach(d=>{const k=d.id.split('__')[0];(STC[k]=STC[k]||[])[d.i||0]=d});let ch=false;
   for(const k in STC){const parts=STC[k];if(parts.length<((parts[0]&&parts[0].n)||1)||[...parts].some(x=>!x))continue;const j=parts.map(x=>x.v).join('');if(j!==LS[k]){LS[k]=j;RAWST[k]=JSON.parse(j);S[k]=hyd(RAWST[k]);ch=true}}
   stEmpty=!docs.length;const first=!stReady;stReady=true;
-  if(first&&!stEmpty){S.users.filter(u=>u.role!=='member'&&u.email).forEach(u=>{SPUB[u.email.toLowerCase()]=JSON.stringify({role:u.role,name:u.name,title:u.title||'',term:u.term||''})});
+  if(first&&!stEmpty){S.users.filter(u=>u.role!=='member').forEach(u=>{const v=JSON.stringify({role:u.role,name:u.name,title:u.title||'',term:u.term||''});if(u.email)SPUB[u.email.toLowerCase()]=v;const pp=p91(u.phone);if(pp)SPUB[pp]=v});
     const ops=[];PUBJ=JSON.stringify(dehyd(pubOf(),ops));S.units.forEach(u=>{UPUB[u.id]=JSON.stringify(dehyd(viewOf(u),ops))+unitKeys(u).join('|')})}
   if(ch||first)softRender()}
 function subsIn(docs){let n=0;const done=[];
@@ -932,9 +932,9 @@ async function routeUser(user){stop();FBU=user;stReady=false;stEmpty=false;LS={}
   MODE='boot';render();
   const email=(user.email||'').toLowerCase(),phone=user.phoneNumber||'';
   try{
-    let st=null;if(email){try{st=await FB.get('staff/'+email)}catch(e){}}
+    let st=null;if(email){try{st=await FB.get('staff/'+email)}catch(e){}}if(!st&&phone){try{st=await FB.get('staff/'+phone)}catch(e){}}
     if(st){if(st.role!=='admin'&&st.term&&st.term<today()){L={stage:'id',id:'',err:'Your term has ended. Ask the Admin.'};await FB.signOut();return}
-      MODE='official';me={email,name:st.name||user.displayName||email,role:st.role,title:st.title||ROLE[st.role],term:st.term||'',unit:null};view='';S=localBits(emptyS());
+      MODE='official';me={email,phone:phone.slice(-10),name:st.name||user.displayName||email,role:st.role,title:st.title||ROLE[st.role],term:st.term||'',unit:null};view='';S=localBits(emptyS());
       unsubs.push(FB.watchCol('st',stIn,e=>{say('Cannot read the register: '+(e.code||e.message))}));
       unsubs.push(FB.watchWhere('sub','done','==',false,subsIn,()=>{}));
       if('Notification' in window&&Notification.permission==='default')setTimeout(()=>{try{Notification.requestPermission()}catch(e){}},4000);
@@ -961,7 +961,7 @@ vLogin=function(){const wait=t=>`${hdr('')}<div class="card" style="max-width:52
   if(st==='id')b=`<h1>Sign in or join</h1><p class="mute">Residents: your mobile number and an OTP by SMS.</p>
    <form data-form="lid" style="margin-top:16px"><label>Mobile number<div class="row" style="flex-wrap:nowrap;gap:6px"><span style="padding:12px 2px;font-weight:600">+91</span><input id="lidv" inputmode="tel" autocomplete="tel-national" maxlength="10" value="${esc(L.id&&!L.id.includes('@')?L.id:'')}" required></div></label><p class="err">${esc(L.err)}</p><button class="pri" id="otpbtn" style="width:100%" ${L.busy?'disabled':''}>${L.busy?'Sending OTP…':'Send OTP'}</button></form>
    <div class="row" style="margin:14px 0;justify-content:center"><span class="small mute">or</span></div>
-   <button style="width:100%" data-act="gsign">Sign in with Google</button><p class="small mute" style="margin-top:8px">Office bearers, staff and the Admin sign in with Google.</p>`;
+   <button style="width:100%" data-act="gsign">Sign in with Google</button><p class="small mute" style="margin-top:8px">Office bearers, staff and the Admin: Google, or the mobile number the Admin listed for you.</p>`;
   else if(st==='otp')b=`<h1>Enter OTP</h1><p class="mute">We sent a 6-digit OTP by SMS to +91 ${esc(mask(L.id))}.</p>
    <form data-form="otp"><label>OTP<input id="otpv" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></label><p class="err">${esc(L.err)}</p><button class="pri" style="width:100%" ${L.busy?'disabled':''}>${L.busy?'Checking…':'Sign in'}</button></form>
    <div class="row" style="margin-top:10px"><button class="sm" data-act="lback">Change number</button></div>`;
@@ -999,7 +999,7 @@ Object.assign(A,{
  iconReset:()=>{delete S.settings.icon;log('App icon reset');render();applyIcon();toast('Standard icon back')},
  iconDl:async()=>{const ic=S.settings.icon;if(!ic){const a=document.createElement('a');a.href='icons/icon-512.png';a.download='icon-512.png';a.click();return}
    for(const s of [192,512]){const im=new Image();await new Promise(r=>{im.onload=r;im.src=ic});const c=document.createElement('canvas');c.width=c.height=s;c.getContext('2d').drawImage(im,0,0,s,s);const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='icon-'+s+'.png';a.click()}},
- setup:async()=>{if(!isAdm())return;const s=seed();s.users=[{email:me.email,pass:'',name:me.name,role:'admin',title:'Admin',unit:null,term:''}];
+ setup:async()=>{if(!isAdm())return;const s=seed();s.users=[{email:me.email||'',phone:me.phone||'',pass:'',name:me.name,role:'admin',title:'Admin',unit:null,term:''}];
    s.notices=[{id:s.seq++,date:today(),title:'Membership can now be paid in the app',text:'Dear residents, you can now pay your membership in this app by UPI, bank transfer or cheque. Receipts come in the app. For help, tap Ask for help or call the office.',aud:'all',until:'',pin:true,by:'RWA office'}];
    S=localBits(s);stEmpty=false;await pubOfficial();render();toast('Database created. Now import the member register in Settings.')}
 });
