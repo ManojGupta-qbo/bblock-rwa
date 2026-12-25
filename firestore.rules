@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+    function em() { return signed() && request.auth.token.email != null && request.auth.token.email_verified == true ? request.auth.token.email.lower() : '-'; }
+    function ph() { return signed() && request.auth.token.phone_number != null ? request.auth.token.phone_number : '-'; }
+    function staff() { return em() != '-' && exists(/databases/$(db)/documents/staff/$(em())); }
+    function role() { return staff() ? get(/databases/$(db)/documents/staff/$(em())).data.role : ''; }
+    function official() { return role() in ['admin', 'bearer', 'staff']; }
+    function admin() { return role() == 'admin'; }
+
+    match /staff/{e} {
+      allow read: if signed() && (e == em() || official());
+      allow write: if admin();
+    }
+    match /st/{k} { allow read, write: if official(); }
+    match /pub/{k} {
+      allow read: if signed();
+      allow write: if official();
+    }
+    match /units/{id} {
+      allow read: if official() || (signed() && (ph() in resource.data.keys || em() in resource.data.keys));
+      allow write: if official();
+    }
+    match /dir/{k} {
+      allow get: if official() || (signed() && (k == ph() || k == em()));
+      allow list, write: if official();
+    }
+    match /sub/{id} {
+      allow create: if signed() && request.resource.data.uid == request.auth.uid && request.resource.data.done == false
+                    && request.resource.data.kind in ['pay', 'comp', 'appr', 'register', 'unit'];
+      allow read: if official() || (signed() && resource.data.uid == request.auth.uid);
+      allow update, delete: if official();
+    }
+    match /img/{id} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.d is string && request.resource.data.d.size() < 900000;
+      allow update, delete: if official();
+    }
+  }
+}

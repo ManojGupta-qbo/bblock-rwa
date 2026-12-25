@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B Block RWA</title>
+<meta name="theme-color" content="#0b4f8a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="B Block RWA">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool for residents, many of them seniors: calm, large, plain
+   IDEA the RWA's paper register and colony plan: every home is a tile on its street
+   PICTURE the colony map, each street a row of house tiles coloured by payment status
+   COLOUR white ground, ink, prussian blue (paid, primary), carmine (unpaid, attention)
+   TYPE Literata 600 for titles + Inter for everything you read and tap
+   LAYOUT prussian top band; laptop: tabs under it, content to 1120px; phone: bottom tab bar, one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8ebf2);--mute:light-dark(#596070,#9aa1b2);--line:light-dark(#dde2ea,#2a303c);--panel:light-dark(#f3f6fa,#171b23);--blue:light-dark(#0b4f8a,#5aa2e6);--blue-ink:light-dark(#ffffff,#0b1a2a);--blue-t:light-dark(#d3e2f1,#1c3550);--red:light-dark(#c1121f,#ff7070);--red-t:light-dark(#fbe3e5,#3b1d21);--grey:light-dark(#c4cad5,#3b414d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,4vw,40px);text-wrap:balance}
+h2{font-size:22px;margin-bottom:12px}
+h3{font-size:17px}
+p{margin:0 0 8px}
+a{color:var(--blue)}
+.top{background:var(--blue);color:var(--blue-ink);padding:12px max(4vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top .brand{font-family:Literata,Georgia,serif;font-size:20px;font-weight:600}
+.top .sub{opacity:.8;font-size:14px}
+.top .sp{flex:1}
+.chip{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.top button{background:transparent;color:inherit;border:1px solid currentColor}
+nav.tabs{display:flex;gap:8px;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;background:var(--bg);z-index:9}
+nav.tabs button{flex:none;border:1.5px solid var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:99px;padding:8px 18px;font-weight:600;white-space:nowrap}
+nav.tabs button.on{background:var(--c);color:light-dark(#fff,#0f1217)}
+main{max-width:1120px;margin:0 auto;padding:24px max(4vw,16px) 96px}
+button,.btn{font:inherit;font-size:16px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--blue);color:var(--blue-ink);border-color:var(--blue);font-weight:600}
+button.warn{color:var(--red);border-color:var(--red);background:transparent}
+button.sm{min-height:36px;padding:4px 12px;font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--grey);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:12px}
+label>input,label>select{margin-top:4px;color:var(--ink)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px;margin:16px 0 24px}
+.fig1{border-top:3px solid var(--line);padding-top:8px}
+.fig1 b{display:block;font-size:clamp(22px,3vw,30px);font-family:Literata,Georgia,serif;white-space:nowrap}
+.fig1 span{font-size:14px;color:var(--mute)}
+.fig1.blue{border-color:var(--blue)}.fig1.red{border-color:var(--red)}
+.big{font-family:Literata,Georgia,serif;font-size:clamp(36px,6vw,56px);line-height:1}
+.mute{color:var(--mute)}.small{font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:500}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--panel)}
+.st{font-size:13px;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.st.paid{background:var(--blue);color:var(--blue-ink)}.st.part{background:var(--blue-t)}.st.pending{border:1px dashed var(--blue);color:var(--blue)}.st.unpaid{background:var(--red-t);color:var(--red)}.st.vacant{background:var(--panel);color:var(--mute)}
+.map .street{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line);align-items:start}
+.map .sname b{display:block}
+.map .sname span{font-size:13px;color:var(--mute)}
+.tiles{display:flex;flex-wrap:wrap;gap:4px}
+.t{width:38px;height:38px;border-radius:6px;font-size:12px;display:grid;place-items:center;line-height:1;cursor:pointer;border:1.5px solid transparent;padding:0;min-height:0;font-variant-numeric:tabular-nums}
+.t small{display:block;font-size:9px;opacity:.85}
+.t.paid{background:var(--blue);color:var(--blue-ink)}
+.t.part{background:var(--blue-t);color:var(--ink)}
+.t.pending{background:repeating-linear-gradient(135deg,var(--blue-t) 0 4px,transparent 4px 8px);border-color:var(--blue);color:var(--ink)}
+.t.unpaid{background:var(--red-t);border-color:var(--red);color:var(--red)}
+.t.vacant{background:transparent;border:1.5px dashed var(--grey);color:var(--mute)}
+.t.dim{opacity:.15}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin:8px 0 12px;align-items:center}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:6px}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+.periods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.periods button{display:flex;flex-direction:column;align-items:center;padding:10px 4px}
+.periods button.on{border:2px solid var(--blue);background:var(--blue-t)}
+.periods small{font-size:13px;color:var(--mute)}
+.login{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:40px;max-width:1120px;margin:0 auto;padding:32px max(4vw,16px)}
+.sbar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--line);min-width:120px}.sbar i,.sw{display:block;height:100%}.sw{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:6px}
+.paid.sw,.sbar .paid{background:var(--blue)}.part.sw,.sbar .part{background:var(--blue-t)}.pending.sw,.sbar .pending{background:repeating-linear-gradient(135deg,var(--blue) 0 3px,var(--blue-t) 3px 6px)}.unpaid.sw,.sbar .unpaid{background:var(--red)}
+.pickl{display:grid;gap:6px}
+.org .o1{font-family:Literata,Georgia,serif;font-size:22px;font-weight:600;letter-spacing:.12em;line-height:1.1}.org .o2{font-weight:600;font-size:15px;letter-spacing:.03em}.org .o3{font-size:13px;opacity:.85}
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:color-mix(in srgb,var(--blue) 82%,#000)}.svc button{background:transparent;color:var(--blue-ink);border:0;border-right:1px solid color-mix(in srgb,var(--blue-ink) 30%,transparent);border-radius:0;padding:10px 12px;font-size:15px;font-weight:600;min-height:48px}.svc button:last-child{border-right:0}.svc button:hover{background:color-mix(in srgb,var(--blue-ink) 12%,transparent)}
+.tip{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:color-mix(in srgb,#f2c94c 22%,var(--bg));border:1px solid color-mix(in srgb,#a16207 40%,transparent);border-radius:10px;padding:10px 14px;margin-bottom:16px}.tip span{flex:1;min-width:200px}
+.next h2{margin-bottom:8px}.nx{justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap}.nx:last-child{border-bottom:0}.nx>span{flex:1}
+.cbtn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:left;margin-bottom:8px;height:auto}
+.refs{margin:4px 0 0;padding-left:20px}.refs li{margin:4px 0}
+textarea{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--grey);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;margin-top:4px}
+@media (max-width:600px){.svc button{font-size:12.5px;padding:8px 6px}.org .o1{font-size:18px}.org .o2{font-size:13px}.nx{flex-wrap:wrap}}
+.meth{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:12px 14px;height:auto;gap:2px}
+.tog{display:flex;gap:12px;align-items:flex-start;color:var(--ink);padding:10px 0;margin:0;border-bottom:1px solid var(--line)}.tog input{width:22px;height:22px;min-height:0;margin-top:2px;flex:none}
+.fab{position:fixed;right:16px;bottom:24px;z-index:15;border-radius:99px;background:var(--blue);color:var(--blue-ink);border:0;font-weight:600;padding:12px 20px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.chatp{position:fixed;right:16px;bottom:84px;z-index:15;width:min(380px,calc(100vw - 32px));height:min(520px,70vh);background:var(--bg);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;padding:12px;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.chatm{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.msg{padding:8px 12px;border-radius:12px;max-width:88%;white-space:pre-wrap;font-size:15px}.msg.user{align-self:flex-end;background:var(--blue);color:var(--blue-ink)}.msg.assistant{align-self:flex-start;background:var(--panel)}
+@media (max-width:600px){.chatp{height:min(460px,62vh)}nav.tabs{flex-wrap:wrap;gap:6px;padding:8px 12px}nav.tabs button{padding:6px 12px;font-size:14px;min-height:38px}}
+.sbar{height:24px}.sbar button{display:block;height:100%;min-height:0;padding:0;border:0;border-radius:0;cursor:pointer}.sbar button.on{outline:3px solid var(--ink);outline-offset:-3px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:16px 0 0}
+.fundb{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;height:auto;padding:12px 14px}
+.thumb{width:96px;height:60px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block}.imgb{padding:0;min-height:0;border:0;background:none}.pickl button{text-align:left;font-size:15px}
+.ovl{position:fixed;inset:0;background:rgba(10,14,22,.55);display:grid;place-items:center;padding:16px;z-index:20}
+.modal{background:var(--bg);color:var(--ink);border-radius:14px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:24px;border:1px solid var(--line)}
+.modal .x{float:right}
+.qr{width:200px;height:200px;background:#fff;padding:10px;border-radius:8px;margin:8px 0}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:30;max-width:90vw}
+.err{color:var(--red);font-size:14px}
+.note{border-left:3px solid var(--blue);padding:8px 12px;background:var(--panel);margin:12px 0}
+.scan{width:120px;height:120px;border-radius:50%;border:4px solid var(--blue-t);border-top-color:var(--blue);margin:16px auto;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.scan{animation:none}}
+footer{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px) 100px;font-size:14px;color:var(--mute)}
+@media (max-width:760px){.login{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){
+ .map .street{grid-template-columns:minmax(0,1fr)}
+ table{font-size:14px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<footer id="foot"></footer>
+<div id="modal"></div>
+<div id="chat"></div>
+<script src="config.js"></script>
+<script src="fb.js" defer></script>
+<script>
+{
+const RAW=[];
+const KEY='bblock-rwa-live-v1';
+const SHEET='https://docs.google.com/spreadsheets/d/1oPpvKdvolEUPPWrdHXzNEVgjhoF8UUCMzqDvXr3_36k/edit';
+const HIST=[];
+const MONTH='Nov 2026', YEAR='2026–27';
+const FN=['Amit','Anita','Rajesh','Sunil','Kavita','Vikram','Neha','Arun','Pooja','Sanjay','Meera','Deepak','Ritu','Alok','Shalini','Naveen','Geeta','Harish','Rekha','Manish','Seema','Rohit','Usha','Vivek','Nidhi','Prakash','Anjali','Gaurav','Lata','Suresh'];
+const LN=['Sharma','Gupta','Malhotra','Kapoor','Verma','Jain','Bansal','Arora','Khanna','Mehta','Agarwal','Chopra','Singh','Bhatia','Sethi','Goel','Mittal','Saxena','Anand','Kohli'];
+const HEADS={receipt:['Community hall rent','Advertisement','Bank interest','Scrap sale','Grant'],expense:['Security','Housekeeping','Electricity','Gardening','Repairs','Events','Salaries','Stationery']};
+const ROLE={admin:'Admin / President',bearer:'Office bearer',staff:'Office staff',member:'Member'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let S, rs;
+const rnd=()=>(rs=rs*16807%2147483647)/2147483647;
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const utr=()=>String(6e11+Math.floor(rnd()*3.9e11));
+const nm=()=>pick(FN)+' '+pick(LN);
+const day=(m,lo,hi)=>`2026-${String(m).padStart(2,'0')}-${String(lo+Math.floor(rnd()*(hi-lo))).padStart(2,'0')}`;
+
+function seed(){
+  rs=20261129;
+  const s={settings:{fees:{3:600,6:1200,9:1800,12:2400},open:[3,6,9,12],due:'2026-06-30',late:100,limit:25000,vpa:'',bank:'',tiers:(()=>{const a={House:2400,'Guest house':6000,Office:9600,Embassy:12000,School:7200,Other:3600},o={};for(const k in a)o[k]={3:a[k]/4,6:a[k]/2,9:a[k]*3/4,12:a[k]};return o})(),year:2026,arrearsFrom:2026,methods:{upi:true,bank:true,gw:true,cheque:true,cash:true},gw:'Cashfree',gwRate:1.95,gwFee:'member',acct:{name:'B Block RWA',no:'',ifsc:'',bank:''},sup:{name:'RWA office',phone:''},store:{db:'Firebase Firestore',dbLoc:'bblock-rwa',files:'Google Drive folder',filesLoc:'RWA Google Drive › Bills and cheques'}},dir:{},
+    units:[],payments:[],ledger:[],approvals:[],audit:[],inbox:[],recon:{stmt:null,locked:false,report:null},seq:1,rno:1,device:{face:null},
+    funds:[{id:'dev',name:'Block development Fund',target:500000,open:true},{id:'park',name:'Park renovation',target:300000,open:true},{id:'cctv',name:'CCTV on all gates',target:150000,open:true},{id:'mela',name:'Diwali mela 2026',target:60000,open:false}]};
+  s.units=RAW.map((r,i)=>({id:i,street:r[0],house:r[1],suffix:r[2],floor:r[3],part:r[4],disp:r[5],status:'Owner-occupied',use:r[10],owner:r[6],tenant:'',phone:r[7][0]||'',phones:r[7],email:r[8],memberNo:r[9],family:[]}));
+  const byMn={};s.units.forEach(u=>{if(u.memberNo&&byMn[u.memberNo]==null)byMn[u.memberNo]=u.id});
+  HIST.forEach(h=>{const uid=byMn[h.mn];if(uid==null)return;s.payments.push({year:2024,legacy:true,ck:1,id:s.seq++,unit:uid,type:'fee',months:12,amount:null,mode:'',utr:'',date:h.date,status:'confirmed',payer:h.name,ptype:'',rno:'2024/'+h.rno,url:h.url})});
+  s.complaints=[];s.cseq=0;s.deposits=[];s.checks={};s.tips={};s.nread={};
+  s.contacts=[{cat:'Emergency',name:'Police / all emergencies',phone:'112',notes:'National emergency number'},{cat:'Emergency',name:'Fire',phone:'101',notes:''},{cat:'Emergency',name:'Ambulance',phone:'102',notes:''},{cat:'Water',name:'Delhi Jal Board helpline',phone:'1916',notes:'Water supply, sewer'},{cat:'Electricity',name:'BSES Rajdhani helpline',phone:'19123',notes:'Power supply'},{cat:'House repair',name:'Plumber',phone:'',notes:'Office to add a trusted local number'},{cat:'House repair',name:'Electrician',phone:'',notes:'Office to add'},{cat:'House repair',name:'Carpenter',phone:'',notes:'Office to add'},{cat:'Trees / park',name:'Gardener',phone:'',notes:'Office to add'},{cat:'Security',name:'Security agency supervisor',phone:'',notes:'Office to add'},{cat:'Cleanliness',name:'Housekeeping supervisor',phone:'',notes:'Office to add'}];
+  s.notices=[{id:s.seq++,date:'2026-12-01',title:'Membership 2026 can now be paid in the app',text:'Dear residents, you can now pay your membership for 2026 in this app by UPI, bank transfer, card or cheque. Receipts come in the app. For help, tap Ask for help or call the office.',aud:'all',until:'',pin:true,by:'Ashok Mehra (President)'}];
+  s.books=[{no:'CB-01',bank:'State Bank of India, Vasant Vihar',first:100001,last:100025,recv:'2026-11-01',kept:'Treasurer'}];
+  s.cheques=[{id:s.seq++,book:'CB-01',no:'100001',date:'2026-11-05',payee:'Shield Guards Pvt Ltd',amount:84000,purpose:'Security, November',s1:'Ashok Mehra',s2:'Sunita Kapoor',status:'Cleared',cleared:'2026-11-09'},{id:s.seq++,book:'CB-01',no:'100002',date:'2026-11-21',payee:'(spoilt leaf)',amount:0,purpose:'Cancelled',s1:'-',s2:'-',status:'Cancelled'}];
+  s.ledger=[{id:s.seq++,date:'2026-11-02',kind:'receipt',head:'Community hall rent',amount:12000,party:'Sethi family (wedding)',status:'approved',by:'Ramesh Kumar'},
+    {id:s.seq++,date:'2026-11-05',kind:'expense',head:'Security',amount:84000,party:'Shield Guards Pvt Ltd',status:'approved',by:'Ramesh Kumar'},
+    {id:s.seq++,date:'2026-11-08',kind:'expense',head:'Electricity',amount:9640,party:'BSES Rajdhani',status:'approved',by:'Ramesh Kumar'},
+    {id:s.seq++,date:'2026-11-18',kind:'expense',head:'Gardening',amount:6500,party:'Green Leaf Gardeners',status:'pending',by:'Ramesh Kumar'},
+    {id:s.seq++,date:'2026-11-21',kind:'expense',head:'Repairs',amount:38500,party:'Gate 2 sliding gate, Arora Fabricators',status:'pending',by:'Ramesh Kumar'},
+    {id:s.seq++,date:'2026-11-24',kind:'receipt',head:'Scrap sale',amount:3200,party:'Local kabadi',status:'pending',by:'Ramesh Kumar'}];
+  s.approvals=[];
+  s.users=[{email:'admin@bblock.in',pass:'admin123',name:'Ashok Mehra',role:'admin',title:'President',unit:null,term:'2027-03-31'},
+    {email:'treasurer@bblock.in',pass:'tres123',name:'Sunita Kapoor',role:'bearer',title:'Treasurer',unit:null,term:'2027-03-31',delegate:null},
+    {email:'office@bblock.in',pass:'office123',name:'Ramesh Kumar',role:'staff',title:'Office staff',unit:null,term:'2027-03-31'}];
+  s.ledger=[];s.cheques=[];s.books=[];s.users=[];s.notices=[];
+  return s;
+}
+const save=()=>scheduleSave();
+function load(){try{const v=localStorage.getItem(KEY);if(v){const o=JSON.parse(v);if(o&&o.units)return o}}catch(e){}return seed()}
+S=seed();
+const firstName=n=>{const t=String(n||'').split('/')[0].trim().replace(/^((mr|mrs|ms|miss|dr|capt?|col|shri|smt|prof)\.?\s+)+/i,'').split(/\s+/)[0];return t||'Resident'};
+const fee=(u,p)=>{const t=S.settings.tiers[(u&&u.use)||'House']||S.settings.tiers.House;return t[p]};
+const gwFee=a=>Math.round(a*S.settings.gwRate/100*1.18);
+const PM=[['upi','UPI QR / pay link','Straight to the RWA bank account. Free for most payments; a 0.4% bank charge may apply above ₹2,000.'],['bank','Bank transfer (NEFT / IMPS)','Free. Member transfers from their bank app and enters the UTR.'],['gw','Card / net banking via gateway','Instant receipt. Gateway fee on each payment.'],['cheque','Cheque with photo','President approves; supervisor collects the cheque.'],['cash','Cash at the office','Office staff records it and issues a receipt.']];
+function methodSheet(){const d=draft,M=S.settings.methods,u=U(d.unit),gf=gwFee(d.amount);
+  const o=[M.upi&&S.settings.vpa&&['upi','UPI app','GPay, PhonePe, Paytm, BHIM · free · fastest'],M.gw&&['gw','Card or net banking','Receipt at once'+(S.settings.gwFee==='member'?` · fee ${inr(gf)}`:' · no extra fee')],M.bank&&S.settings.acct&&S.settings.acct.no&&['bank','Bank transfer (NEFT / IMPS)','From your bank app · free'],M.cheque&&['chq','Cheque','Photo of both sides, then hand it to the supervisor']].filter(Boolean);
+  return `<h2>Pay ${inr(d.amount)}</h2><p class="mute">${esc(d.label)} · ${esc(u.disp)}</p><p style="margin-top:12px">How would you like to pay?</p><div class="pickl">${o.map(([k,t,s])=>`<button class="meth" data-act="meth" data-k="${k}"><b>${t}</b><span class="small mute">${s}</span></button>`).join('')||'<p class="note">No payment method is switched on. Please contact the office.</p>'}</div>${M.cash?'<p class="small mute" style="margin-top:12px">You can also pay cash at the RWA office.</p>':''}`}
+function gwSheet(){const d=draft,f=S.settings.gwFee==='member'?gwFee(d.amount):0,t=d.amount+f;
+  return `<h2>Card or net banking</h2><p class="mute">${esc(d.label)}</p><div class="card"><div class="row" style="justify-content:space-between"><span>Amount</span><b>${inr(d.amount)}</b></div>${f?`<div class="row" style="justify-content:space-between"><span>Card / bank fee (${S.settings.gwRate}% + GST)</span><span>${inr(f)}</span></div>`:''}<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><span>Total</span><b>${inr(t)}</b></div></div>
+  <p class="note small">Test version: this stands in for the ${esc(S.settings.gw)} checkout, where you would pick card, net banking or wallet. No card details are asked for here.</p>
+  <div class="row"><button class="pri" data-act="gwPay" data-f="${f}">Pay ${inr(t)} (test)</button><button data-act="meth" data-k="back">Other ways to pay</button></div>`}
+function bankSheet(){const d=draft,b=S.settings.acct,u=U(d.unit),ref=(u.disp.replace(/\s+/g,'')+(d.kind==='fee'?'-FEE':'-DON')).toUpperCase();
+  return `<h2>Bank transfer ${inr(d.amount)}</h2><p class="mute">Send by NEFT or IMPS from your bank app, then enter the reference it gives you.</p>
+  <div class="card"><table><tbody>${[['Account name',b.name],['Account no.',b.no],['IFSC',b.ifsc],['Bank',b.bank],['Remark',ref]].map(([k,v])=>`<tr><td class="small mute">${k}</td><td><b>${esc(v)}</b></td><td class="n"><button class="sm" data-act="copy" data-t="${esc(v)}">Copy</button></td></tr>`).join('')}</tbody></table></div>
+  <form data-form="bankpaid" style="margin-top:12px"><label>Screenshot of the transfer (the app reads the UTR)<input type="file" id="shot" accept="image/*" data-act-input="shot" data-t="butr"></label><p class="small mute" id="shotst"></p><label>UTR / reference from your bank<input id="butr" autocomplete="off" required></label><p class="err" id="berr"></p><button class="pri" style="width:100%">I have transferred</button></form><button class="sm" data-act="meth" data-k="back" style="margin-top:8px">Other ways to pay</button>`}
+const HELP={
+ login:['Type your mobile number or email and tap Continue.','Enter the 6-digit OTP sent to you.','New here? Fill in your name and pick your address from the lists; you can pay straight away.'],
+ home:['Choose 3, 6, 9 or 12 months, then tap Pay.','Pick how to pay: the UPI app is free and quickest.','UPI and bank transfers get a receipt after the bank check; card payments get one at once.','Cheque: photograph both sides, then hand the cheque to the supervisor.'],
+ house:['Keep your mobile, email and family list up to date.','Changing the owner name or status goes to the Admin for approval.'],
+ receipts:['Every payment you made is listed with its status.','Tap Save PDF on a confirmed payment to keep or print the receipt.'],
+ dash:['Each street shows paid, part-paid, pending and unpaid homes as one bar.','Tap a colour to list only those homes; tap a fund to see who gave.','Tap any home for details and a WhatsApp reminder.'],
+ members:['Search by mobile, email, name or address.','Use the filters for street, status, months paid and category.','Download the filtered list as a spreadsheet or PDF.'],
+ approvals:['Approve cheques once the supervisor has them.','Approve new residents; assign an address if theirs was not listed.','Approve profile changes and big expenses.'],
+ accounts:['Enter other receipts and expenses with a photo of the bill and cheque.','The Treasurer approves; big expenses also need the President.'],
+ record:['Find the member by mobile, email, name or address.','Cash gives a receipt at once; cheque and transfer wait for the bank statement.'],
+ recon:['Load the bank statement (CSV) for the month.','Confirm matched payments, decide each exception, then the Treasurer locks the month.'],
+ settings:['Set the fee for each category and which periods members may choose.','Switch each payment method on or off and choose who pays the card fee.','Set the bank account, storage, supervisor, funds and roles.']};
+const FAQ=[['How do I pay my fee?','Sign in, choose the months on Home, tap Pay and pick UPI, card, bank transfer or cheque.'],['Which way of paying is cheapest?','UPI from your phone and bank transfer are free for members. Card or net banking may add a small fee.'],['When do I get my receipt?','Card payments: at once. UPI and bank transfers: after the office matches the bank statement, usually within a few days. Cheques: after approval and clearing.'],['How do I pay by cheque?','Choose Pay, then Cheque. Photograph both sides, check the details, send it, then call the supervisor and hand over the cheque.'],['Can my tenant or company pay?','Yes. Owner, tenant or a third party such as an employer can pay; it is always credited to your address.'],['I am new. How do I join?','On the sign-in page enter your mobile, then fill in your name and pick your street, house and floor.'],['How do I save or print a receipt?','Open Receipts and tap Save PDF next to a confirmed payment, then print it from your phone or computer.'],['Why are fees different for some homes?','Fees depend on the category of the property: house, guest house, office, embassy, school or other.'],['Can I pay for only a few months?','Yes, 3, 6, 9 or 12 months, as allowed by the Admin.'],['Is my data shared with other residents?','No. Members see only their own dues and receipts.']];
+const CH={open:false,msgs:[],busy:false};
+function paintChat(){const c=document.getElementById('chat');if(!c)return;
+  c.innerHTML=`<button class="fab" data-act="chatT" aria-expanded="${CH.open}">${CH.open?'Close helper':'Ask for help'}</button>${CH.open?`<div class="chatp" role="dialog" aria-label="RWA helper"><div class="row" style="justify-content:space-between"><b>RWA helper</b><span class="small mute">English or Hindi</span></div><div class="chatm" id="chatm">${CH.msgs.length?'':`<p class="small mute">Ask anything about using the app, for example “How do I pay by cheque?” or “मेरी फीस कितनी बाकी है?”</p>`}${CH.msgs.map(m=>`<div class="msg ${m.role}">${esc(m.content)}</div>`).join('')}</div><form data-form="chat" class="row" style="gap:6px;flex-wrap:nowrap"><input id="chatq" placeholder="Type your question" autocomplete="off"><button class="pri" ${CH.busy?'disabled':''}>Send</button></form></div>`:''}`;
+  const m=document.getElementById('chatm');if(m)m.scrollTop=m.scrollHeight}
+function chatCtx(){const scr=me?view:'login';let who='Visitor on the sign-in page (not signed in).';
+  if(me){who=`Signed in as ${me.name}, role ${ROLE[me.role]}${me.title?' ('+me.title+')':''}.`;
+    if(me.unit!=null){const u=U(me.unit),pp=feeP(u).filter(p=>p.status==='pending'||p.status==='review');who+=` Their home: ${u.disp}, category ${u.use}. Annual fee ${inr(fee(u,12))}. Paid ${months(u)} of 12 months. Waiting for check: ${pp.map(p=>inr(p.amount)+' by '+p.mode+(p.status==='review'?' (cheque with President)':' (bank check)')).join(', ')||'none'}.`}
+    if(isRole('admin','bearer')){const t=totals();who+=` Block totals (they may see these): demand ${inr(t.dem)}, collected ${inr(t.col)}, pending ${inr(t.pen)}, outstanding ${inr(t.out)}.`}}
+  const M=S.settings.methods;
+  return `You are the helper inside the B Block RWA (Vasant Vihar, New Delhi) app. Answer briefly (under 120 words), in the same language as the question (English or Hindi), plainly, for residents who may be seniors. Explain where to tap; you cannot take actions yourself. Use only the facts below; if you do not know, say so and suggest calling the office supervisor ${S.settings.sup.name} (${S.settings.sup.phone}). Never reveal other residents' names, numbers or payments.
+Current screen: ${scr}. Screen guide: ${(HELP[scr]||[]).join(' ')}
+${who}
+Payment methods switched on: ${PM.filter(([k])=>M[k]).map(x=>x[1]).join(', ')}. Card fee ${S.settings.gwFee==='member'?'is added for the member ('+S.settings.gwRate+'% + GST)':'is paid by the RWA'}. Periods allowed: ${S.settings.open.join(', ')} months. Fee categories per year: ${USES.map(c=>c+' '+inr(S.settings.tiers[c][12])).join(', ')}.
+FAQ: ${FAQ.map(([q,a])=>q+' '+a).join(' ')}`}
+function faqAnswer(q){const w=q.toLowerCase().split(/\W+/).filter(x=>x.length>3);let best=null,sc=0;FAQ.forEach(f=>{const s=w.filter(x=>(f[0]+' '+f[1]).toLowerCase().includes(x)).length;if(s>sc){sc=s;best=f}});
+  return best?best[1]+'\n\n(The AI helper is not available in this view, so this answer is from the help pages.)':'The AI helper is not available in this view. Tap Help at the top for guides, or call '+S.settings.sup.name+' on '+S.settings.sup.phone+'.'}
+function helpModal(){const v=me?view:'login';return `<h2>Help</h2><h3 style="margin:8px 0">On this screen</h3><ul style="padding-left:20px;margin:0 0 12px">${(HELP[v]||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3 style="margin:12px 0 6px">Common questions</h3>${FAQ.map(([q,a])=>`<details style="border-bottom:1px solid var(--line);padding:8px 0"><summary><b>${esc(q)}</b></summary><p style="margin-top:6px">${esc(a)}</p></details>`).join('')}<div class="row" style="margin-top:16px"><button class="pri" data-act="chatOpen">Ask the helper</button><span class="small mute">Office: ${esc(S.settings.sup.name)} · ${esc(S.settings.sup.phone)}</span></div>`}
+
+let DL=null,SM=null;
+try{if(window.claude&&claude.use){claude.use('downloads').then(d=>{DL=d}).catch(()=>{});claude.use('sample').then(s=>{SM=s}).catch(()=>{})}}catch(e){}
+async function saveFile(filename,data){if(!DL){toast('Downloads are not available in this view');return}try{await DL.save({filename,data});toast('Saved '+filename)}catch(e){toast('Download cancelled')}}
+const csvOf=(head,rows)=>'﻿'+[head,...rows].map(r=>r.map(c=>{c=String(c??'');return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\r\n');
+const rs_=v=>String(v).replace(/₹/g,'Rs ');
+function pdfTable(title,head,rows){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){toast('PDF tool did not load; use the spreadsheet download');return null}
+  const d=new J({orientation:head.length>6?'landscape':'portrait',unit:'pt',format:'a4'});d.setFontSize(15);d.text(title,40,42);d.setFontSize(9);d.setTextColor(90);d.text('B Block RWA, Vasant Vihar · generated '+new Date().toLocaleDateString('en-IN')+' · '+rows.length+' rows',40,58);d.setTextColor(0);
+  if(d.autoTable)d.autoTable({head:[head],body:rows.map(r=>r.map(rs_)),startY:72,styles:{fontSize:7.5,cellPadding:3},headStyles:{fillColor:[11,79,138]}});else{let y=80;rows.forEach(r=>{d.text(rs_(r.join('  |  ')).slice(0,160),40,y);y+=12;if(y>800){d.addPage();y=40}})}
+  return d.output('blob')}
+function rcptPdf(p){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){toast('PDF tool did not load; use Copy receipt');return null}const d=new J({unit:'pt',format:'a5'});
+  d.setFillColor(11,79,138);d.rect(0,0,420,56,'F');d.setTextColor(255);d.setFontSize(16);d.text('B Block RWA, Vasant Vihar',28,34);d.setTextColor(0);d.setFontSize(12);
+  let y=90;rcptText(p).split('\n').slice(1).forEach(l=>{d.text(rs_(l),28,y,{maxWidth:360});y+=22});d.setFontSize(9);d.setTextColor(110);d.text('Computer-generated receipt; no signature needed.',28,y+16);return d.output('blob')}
+function shrink(file,max){return new Promise(res=>{if(!file)return res(null);const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,(max||1000)/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)})}
+function toBlob(u){const [h,b]=u.split(','),bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:h.slice(5,h.indexOf(';'))})}
+
+let me=null, view='', mapFilter='all', draft=null, editUnit=null, openSt=null, openK=null, recUnit=null, L={stage:'id',id:'',err:''};
+function signIn(){const u=L.match;if(u.role!=='member'&&u.role!=='admin'&&u.term&&u.term<today()){L.err='Your term has ended. Ask the Admin.';render();return}
+  if(L.newUser){S.users.push(L.newUser);S.approvals.push(L.newAppr);log('New resident joined: '+L.newUser.name)}me=u;view='';L={stage:'id',id:'',err:''};render();toast(u.pending?'Welcome! You can pay right away.':'Signed in')}
+
+const U=id=>S.units[id];
+const feeP=u=>S.payments.filter(p=>p.unit===u.id&&p.type==='fee'&&(p.year||S.settings.year)===S.settings.year);
+const months=u=>Math.min(12,feeP(u).filter(p=>p.status==='confirmed').reduce((a,p)=>a+p.months,0));
+const pend=u=>feeP(u).some(p=>p.status==='pending'||p.status==='review');
+function status(u){if(u.status==='Vacant')return 'vacant';const m=months(u);if(m>=12)return 'paid';if(pend(u))return 'pending';return m>0?'part':'unpaid'}
+const SL={paid:'Paid',part:'Part-paid',pending:'Pending check',unpaid:'Unpaid',vacant:'Vacant'};
+const stChip=s=>`<span class="st ${s}">${SL[s]}</span>`;
+const streets=()=>{const m=new Map();S.units.forEach(u=>{if(!m.has(u.street))m.set(u.street,[]);m.get(u.street).push(u)});return [...m]};
+const sName=s=>/^\d+$/.test(s)?'B '+s+' Street':s;
+const isRole=(...r)=>me&&r.includes(me.role);
+const canEdit=u=>isRole('admin')||(me.delegate&&me.delegate.until>=today()&&(me.delegate.scope==='all'||me.delegate.scope===u.street));
+const log=t=>{S.audit.unshift({t,by:me?me.name:'system',at:new Date().toLocaleString('en-IN')});S.audit=S.audit.slice(0,60)};
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function modal(h){document.getElementById('modal').innerHTML=h?`<div class="ovl" data-act="ovl"><div class="modal" role="dialog" aria-modal="true"><button class="x sm" data-act="close" aria-label="Close">Close</button>${h}</div></div>`:''}
+function totals(){const live=S.units.filter(u=>u.status!=='Vacant');const fees=S.payments.filter(p=>p.type==='fee');
+  const col=fees.filter(p=>p.status==='confirmed').reduce((a,p)=>a+p.amount,0),pen=fees.filter(p=>p.status==='pending'||p.status==='review').reduce((a,p)=>a+p.amount,0),dem=live.reduce((a,u)=>a+fee(u,12),0);
+  return {live:live.length,dem,col,pen,out:Math.max(0,dem-col-pen)}}
+const fundSum=f=>S.payments.filter(p=>p.type==='donation'&&p.fund===f&&p.status==='confirmed').reduce((a,p)=>a+p.amount,0);
+const NAV={member:[['home','Home'],['house','Household'],['receipts','Receipts']],
+  bearer:[['dash','Dash'],['members','Member'],['accounts','Account'],['recon','Reconcile'],['house','My data']],
+  staff:[['record','Record payment'],['accounts','Account'],['recon','Reconcile']],
+  admin:[['dash','Dash'],['members','Member'],['approvals','Approval'],['accounts','Account'],['recon','Reconcile'],['settings','Settings']]};
+const TABC={dash:['#0b4f8a','#6cb2f0'],home:['#0b4f8a','#6cb2f0'],members:['#0e7490','#4fd1e8'],house:['#0e7490','#4fd1e8'],approvals:['#c2410c','#fb9a5b'],record:['#c2410c','#fb9a5b'],accounts:['#7c3aed','#b794f6'],receipts:['#7c3aed','#b794f6'],recon:['#be185d','#f78bbd'],settings:['#4b5563','#c3cad6']};
+
+function render(){if(MODE==='official'&&stReady&&!stEmpty)payerChecks();save();paintChat();try{applyIcon()}catch(e){}const a=document.getElementById('app');
+  document.getElementById('foot').innerHTML=`Live test version · payments by UPI go straight to the RWA bank account and the office sees them at once.`;
+  if(!me){a.innerHTML=vLogin();return}
+  const nav=NAV[me.role].filter(n=>n[0]!=='house'||me.unit!=null);if(!nav.some(n=>n[0]===view))view=nav[0][0];
+  const unread=isRole('admin')?S.inbox.filter(m=>!m.read).length:0;
+  a.innerHTML=`${hdr(`<span>${esc(me.name)}</span><span class="chip">${esc(me.title||ROLE[me.role])}</span><button class="sm" data-act="account">Account${unread?` · ${unread} new`:''}</button><button class="sm" data-act="help">Help</button><button class="sm" data-act="logout">Sign out</button>`)}
+   <nav class="tabs">${nav.map(([k,l])=>`<button class="${k===view?'on':''}" style="--c:light-dark(${(TABC[k]||TABC.dash)[0]},${(TABC[k]||TABC.dash)[1]})" data-act="go" data-v="${k}" ${k===view?'aria-current="page"':''}>${l}</button>`).join('')}</nav>
+   <main>${tipBar(view)}${(V[view]||(()=>''))()}</main>`;
+}
+
+function mapTiles(us,mini){return us.map(u=>{const s=status(u);const dim=!mini&&mapFilter!=='all'&&mapFilter!==s;
+  return `<button class="t ${s}${dim?' dim':''}" ${mini?'tabindex="-1" aria-hidden="true"':`data-act="unit" data-id="${u.id}" title="${esc(u.disp)} · ${SL[s]}"`}>${mini?'':`<span>${u.house}${esc(u.suffix)}<small>${esc((u.floor||'').replace(/ & /g,'+').replace('Basement','B'))}</small></span>`}</button>`}).join('')}
+
+function norm(v){v=String(v||'').trim().toLowerCase();return v.includes('@')?v:v.replace(/\D/g,'').slice(-10)}
+function findId(v){v=norm(v);if(!v)return null;
+  const su=S.users.find(u=>(u.email&&u.email.toLowerCase()===v)||u.phone===v);if(su)return su;
+  const un=S.units.find(u=>u.phone===v||u.tphone===v||(u.phones||[]).includes(v)||(u.email&&u.email.toLowerCase().split(/[\s,;\/]+/).includes(v)));
+  if(un){const t=un.tphone===v;return {email:t?'':un.email,phone:v,name:(t?un.tenant:un.owner)||'Resident',role:'member',title:t?'Member (tenant)':'Member',unit:un.id,term:''}}
+  return null}
+const mask=v=>v.includes('@')?v[0]+'•••'+v.slice(v.indexOf('@')):v.slice(0,2)+'•••••'+v.slice(-3);
+function loginSide(){const ten=S.units.find(u=>u.status==='Rented'&&u.tphone);
+  const wm=S.units.find(u=>u.phone&&u.owner);const T=[['Member, B 3/5 (by email)','mg110057@gmail.com'],...(wm?[['Member, '+wm.disp+' (by mobile)',wm.phone]]:[]),...(ten?[['Member, tenant of '+ten.disp,ten.tphone]]:[]),['New resident, name found by lookup','9999912345'],['New resident, name not found','9888812345'],['President (Admin) · password admin123','admin@bblock.in'],['Treasurer · password tres123','treasurer@bblock.in'],['Office staff · password office123','office@bblock.in']];
+  return `<div class="card"><h2>Pay your RWA fee in 3 steps</h2><ol style="padding-left:20px;margin:0"><li><b>Sign in</b> with your mobile or email and an OTP</li><li><b>Choose</b> 3, 6, 9 or 12 months</li><li><b>Pay by UPI</b> straight to the RWA bank account</li></ol></div>
+  <div class="card" style="margin-top:16px"><h3>Test logins · residents use OTP 123456</h3><div class="scroll"><table><tbody>${T.map(([r,v])=>`<tr><td>${esc(r)}<br><span class="small mute">${esc(v)}</span></td><td class="n"><button class="sm" data-act="fill" data-e="${esc(v)}">Use</button></td></tr>`).join('')}</tbody></table></div></div>`}
+function vLogin(){const st=L.stage;let b='';
+  if(st==='id')b=`<h1>Sign in or join</h1><p class="mute">Enter your mobile number or email. New residents can join in a minute.</p>
+   <form data-form="lid" style="margin-top:16px"><label>Mobile number or email<input id="lidv" autocomplete="username" value="${esc(L.id)}" required></label><p class="err">${esc(L.err)}</p><button class="pri" style="width:100%">Continue</button></form>
+   <button style="width:100%;margin-top:10px" data-act="face">Sign in with Face ID / fingerprint</button><p class="small mute" style="margin-top:8px">Optional; switch it on under Account after signing in.</p>`;
+  if(st==='otp')b=`<h1>Enter OTP</h1><p class="mute">We sent a 6-digit OTP ${L.id.includes('@')?'by email':'by SMS'} to ${esc(mask(L.id))}.</p><p class="note small">Test version: the OTP is <b>123456</b>.</p>
+   <form data-form="otp"><label>OTP<input id="otpv" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></label><p class="err">${esc(L.err)}</p><button class="pri" style="width:100%">${L.newUser?'Verify and join':'Sign in'}</button></form>
+   <div class="row" style="margin-top:10px"><button class="sm" data-act="lback">Change number</button>${L.match&&L.match.pass?'<button class="sm" data-act="pwmode">Use password instead</button>':''}</div>`;
+  if(st==='pw')b=`<h1>Password</h1><p class="mute">${esc(L.id)} · office bearers, staff and the Admin sign in with a password.</p><form data-form="lpw"><label>Password<input id="pwv" type="password" autocomplete="current-password" required></label><p class="err">${esc(L.err)}</p><button class="pri" style="width:100%">Sign in</button></form><button class="sm" data-act="lback" style="margin-top:10px">Back</button>`;
+  if(st==='register'){const em=L.id.includes('@');b=`<h1>Join B Block RWA</h1><p class="mute">${esc(L.id)} is new to us. Tell us who you are and where you live.</p>
+   <form data-form="reg" style="margin-top:12px">${!em&&S.dir[L.id]?`<p class="note small">Name found from caller-ID lookup (simulated): <b>${esc(S.dir[L.id])}</b>. Change it below if it is not right.</p>`:`<p class="small mute">${em?'':'No name found for this number. '}Please type your name.</p>`}<label>Your full name<input id="gn" autocomplete="name" value="${esc(!em&&S.dir[L.id]||'')}" required></label>
+   <div class="grid2"><label>Mobile<input id="gp" inputmode="tel" value="${em?'':esc(L.id)}" required></label><label>Email (optional)<input id="ge" type="email" value="${em?esc(L.id):''}"></label></div>
+   <label>I am the<select id="gk"><option>Owner</option><option>Tenant</option><option>Family member</option></select></label>
+   ${addrPicker('g')}
+   <label style="color:var(--ink)"><input type="checkbox" id="gnl" data-act-input="gnl" style="width:auto;min-height:0"> My address is not in the list</label>
+   <input id="gnlt" placeholder="Write your full address" style="display:none;margin-bottom:12px">
+   <p class="err" id="gerr"></p><button class="pri" style="width:100%">Join and get OTP</button></form><button class="sm" data-act="lback" style="margin-top:10px">Back</button>`}
+  return `${hdr('<button class="sm" data-act="help">Help</button>')}<div class="login"><section>${b}</section><section>${loginSide()}</section></div>`}
+
+const V={};
+V.home=()=>{if(me.unit==null)return `<h1>Namaste, ${esc(firstName(me.name))}</h1><div class="note" style="margin-top:16px">Thanks for joining. The office is adding your address to the register; you can pay as soon as it is added.</div>`;
+  const u=U(me.unit),m=months(u),f=S.settings.tiers[u.use],pp=feeP(u).filter(p=>p.status==='pending'||p.status==='review'),pm=pp.reduce((a,p)=>a+p.months,0),left=12-m-pm,ps=S.settings.open.filter(p=>p<=left);
+  const sel=draft&&draft.kind==='fee'&&ps.includes(draft.months)?draft.months:ps[ps.length-1];const rv=pp.filter(p=>p.status==='review'),sp=S.settings.sup;
+  return `<h1>Namaste, ${esc(firstName(me.name))}</h1><p class="mute">${esc(u.disp)} · Membership ${Y()}</p>${me.pending===true?'<div class="note">Welcome! The office will confirm your details. You can pay now.</div>':''}
+  <div class="grid2" style="margin-top:20px"><section class="card"><h2>Membership payment for ${Y()}</h2>
+   <p>${m?`Paid for ${m} of 12 months.`:'Not paid yet this year.'} ${esc(u.use)} · annual fee ${inr(f[12])}.</p>
+   <div class="bar"><i style="width:${m/12*100}%"></i></div>
+   ${rv.length?`<div class="note">Cheque for ${inr(rv.reduce((a,p)=>a+p.amount,0))} is with the President for approval. Please hand it to ${esc(sp.name)} (call ${esc(sp.phone)}).</div>`:''}
+   ${pp.length>rv.length?`<div class="note">${inr(pp.filter(p=>p.status==='pending').reduce((a,p)=>a+p.amount,0))} received, pending check with the bank. Your receipt follows once matched.</div>`:''}
+   ${ps.length?`<p style="margin-top:16px">Choose how many months to pay:</p>
+    <div class="periods">${[3,6,9,12].map(p=>`<button ${ps.includes(p)?'':'disabled'} class="${p===sel?'on':''}" data-act="period" data-m="${p}"><b>${p} mo</b><small>${inr(f[p])}</small></button>`).join('')}</div>
+    <p class="big" style="margin:8px 0 12px">${inr(f[sel])}</p><button class="pri" data-act="payStart" data-m="${sel}" style="width:100%;font-size:18px">Pay ${inr(f[sel])}</button><p class="small mute" style="margin-top:6px">Next you choose UPI, card, bank transfer or cheque.</p>`:(m>=12?'<p class="note">Fully paid for the year. Thank you.</p>':'')}
+  </section>
+  <section class="card"><h2>Give to a fund</h2>${S.funds.filter(x=>x.open).map(x=>`<div style="margin-bottom:16px"><b>${esc(x.name)}</b><p class="small mute">Target ${inr(x.target)}</p><button class="sm" data-act="donate" data-f="${x.id}">Donate</button></div>`).join('')}</section></div>`};
+function chqSheet(){const d=draft,u=U(d.unit);return `<h2>Pay ${inr(d.amount)} by cheque</h2><p class="mute">${esc(d.label)} · ${esc(u.disp)}</p>
+  <p>Write the cheque to <b>B Block RWA</b>${d.kind==='fee'?` for <b>${inr(d.amount)}</b>`:''}, then take photos of both sides.</p>
+  <form data-form="chq"><div class="grid2"><label>Cheque front<input type="file" id="cf" accept="image/*" capture="environment" data-act-input="cimg" data-k="F"></label><label>Cheque back<input type="file" id="cb" accept="image/*" capture="environment" data-act-input="cimg" data-k="B"></label></div>
+  <div class="row" id="cprev" style="margin-bottom:8px"></div>
+  <button type="button" data-act="cread" id="cread" disabled>Read cheque from photo</button><p class="small mute" id="cstat" style="margin-top:6px">Add the front photo, then tap to fill the details below.</p>
+  <div class="grid2"><label>Pay to (payee)<input id="cpay" value="B Block RWA"></label><label>Amount (₹)<input id="camt" type="number" value="${d.amount}"></label><label>Cheque no.<input id="cno" inputmode="numeric" maxlength="6"></label><label>Bank<input id="cbank"></label><label>Cheque date<input id="cdt" type="date" value="${today()}"></label><label>Account holder<input id="cdr" value="${esc(me.name)}"></label></div>
+  <p class="err" id="cerr"></p><button class="pri" style="width:100%">Send to President for approval</button></form>`}
+
+function paySheet(){const d=draft,vpa=S.settings.vpa,u=U(d.unit);
+  const uri=`upi://pay?pa=${vpa}&pn=B%20Block%20RWA&am=${d.amount}&cu=INR&tn=${encodeURIComponent((d.kind==='fee'?'Fee ':'Donation ')+u.disp)}`;
+  let qr='';try{const q=qrcode(0,'M');q.addData(uri);q.make();const n=q.getModuleCount();let r='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))r+=`M${x} ${y}h1v1h-1z`;qr=`<svg class="qr" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path d="${r}" fill="#000"/></svg>`}catch(e){qr='<p class="note">QR code unavailable; use the UPI ID below.</p>'}
+  return `<h2>Pay ${inr(d.amount)}</h2><p class="mute">${esc(d.label)} · ${esc(u.disp)}</p>
+   <div class="row" style="align-items:flex-start"><div>${qr}</div><div style="flex:1;min-width:200px"><p>1. Scan with any UPI app (GPay, PhonePe, Paytm, BHIM), or pay to:</p><p><b>${esc(vpa)}</b> <button class="sm" data-act="copy" data-t="${esc(vpa)}">Copy</button></p><p><a href="${uri}">Open UPI app</a></p><p class="small mute">Goes straight to the RWA bank account. No fee.</p></div></div>
+   <form data-form="paid"><p>2. After paying, upload the payment-done screenshot, or type the 12-digit UTR from your UPI app.</p>
+    <label>Payment screenshot<input type="file" id="shot" accept="image/*" data-act-input="shot" data-t="utr"></label><p class="small mute" id="shotst"></p>
+    <label>UTR number<input id="utr" inputmode="numeric" maxlength="12" placeholder="e.g. 634512987654" required></label>
+    <div class="row"><label style="flex:1">Paid by<select id="ptype"><option>Owner</option><option>Tenant</option><option>Third party</option></select></label>
+    <label style="flex:2">Payer name<input id="pname" value="${esc(me.name)}"></label></div>
+    ${d.kind==='donation'?`<label style="color:var(--ink)"><input type="checkbox" id="anon" style="width:auto;min-height:0"> Show me as Anonymous</label>`:''}
+    <p class="err" id="perr"></p><button class="pri" style="width:100%">I have paid</button></form><button style="width:100%;margin-top:10px" data-act="meth" data-k="back">Other ways to pay</button>`}
+
+V.house=()=>{const u=U(me.unit);editUnit=editUnit&&editUnit.id===u.id?editUnit:JSON.parse(JSON.stringify(u));
+  return `<h1>My household</h1><p class="mute">${esc(u.disp)} · changes to owner name or status go to the Admin for approval</p><div class="card" style="margin-top:16px">${hForm(editUnit,false)}</div>`};
+function hForm(e,full){return `<form data-form="house">
+  <div class="grid2"><label>Owner name<input name="owner" value="${esc(e.owner)}"></label><label>Tenant (if any)<input name="tenant" value="${esc(e.tenant)}"></label>
+  <label>Mobile<input name="phone" inputmode="tel" value="${esc(e.phone)}"></label><label>Email<input name="email" type="email" value="${esc(e.email)}"></label>
+  <label>Status<select name="status">${['Owner-occupied','Rented','Vacant'].map(o=>`<option ${o===e.status?'selected':''}>${o}</option>`).join('')}</select></label>
+  ${full?`<label>Category<select name="use">${USES.map(o=>`<option ${o===e.use?'selected':''}>${o}</option>`).join('')}</select></label>`:''}</div>
+  <h3 style="margin:8px 0">Family members</h3>
+  ${e.family.map((f,i)=>`<div class="row" style="margin-bottom:8px"><input name="fn${i}" value="${esc(f.name)}" aria-label="Name" style="flex:2"><input name="fr${i}" value="${esc(f.rel)}" aria-label="Relation" style="flex:1"><button type="button" class="sm warn" data-act="famdel" data-i="${i}">Remove</button></div>`).join('')||'<p class="mute">No family members added.</p>'}
+  <div class="row" style="margin-top:12px"><button type="button" data-act="famadd">Add family member</button><span class="sp" style="flex:1"></span><button class="pri">Save</button></div></form>`}
+function readForm(f){const e=editUnit;['owner','tenant','phone','email','status','use'].forEach(k=>{if(f.elements[k])e[k]=f.elements[k].value.trim()});e.family=e.family.map((x,i)=>({name:f.elements['fn'+i].value.trim(),rel:f.elements['fr'+i].value.trim()}))}
+
+V.receipts=()=>{const ps=S.payments.filter(p=>p.unit===me.unit).sort((a,b)=>b.date.localeCompare(a.date));const L2={confirmed:'Confirmed',pending:'Pending bank check',review:'Cheque with President',rejected:'Rejected'};
+  return `<h1>Receipts</h1><p class="mute">Save or print the receipt of any confirmed payment.</p><div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr><th>Date</th><th>For</th><th>Paid by</th><th class="n">Amount</th><th>Status</th><th></th></tr></thead><tbody>
+  ${ps.map(p=>`<tr><td data-l="Date">${p.date}</td><td data-l="For">${p.type==='fee'?`Fee, ${p.months} months`:esc(S.funds.find(f=>f.id===p.fund)?.name)}</td><td data-l="Paid by">${esc(p.payer)} (${esc(p.ptype)})</td><td class="n" data-l="Amount">${inr(p.amount)}</td><td data-l="Status">${L2[p.status]}</td><td>${p.rno?`<div class="row" style="gap:6px;justify-content:flex-end"><button class="sm" data-act="rcpt" data-id="${p.id}">View</button><button class="sm pri" data-act="rpdf" data-id="${p.id}">Save PDF</button></div>`:''}</td></tr>`).join('')||'<tr><td colspan="6">No payments yet.</td></tr>'}</tbody></table></div>`};
+function rcptText(p){const u=U(p.unit);return `B Block RWA, Vasant Vihar (Regd.)\nReceipt ${p.rno}  Date ${p.date}\nReceived from ${p.payer} (${p.ptype}) for ${u.disp}${u.memberNo?' · Member no. '+u.memberNo:''}\n${p.type==='fee'?`Membership for ${p.year||Y()}, ${p.months} months`:'Donation: '+(S.funds.find(f=>f.id===p.fund)?.name||'')}\nAmount ${inr(p.amount)} by ${p.mode}${p.utr?' · Ref '+p.utr:''}\nNot eligible for 80G tax exemption.`}
+
+V.dash=()=>{const t=totals(),pct=Math.round(t.col/t.dem*100),un=S.units.filter(u=>status(u)==='unpaid');const msg=S.inbox.find(m=>!m.read);const K=['paid','part','pending','unpaid'];
+  const all=k=>S.units.filter(u=>status(u)===k);
+  return `${msg&&isRole('admin')?`<div class="note row" style="justify-content:space-between"><span>${esc(msg.title)} received.</span><button class="sm" data-act="inbox" data-i="${S.inbox.indexOf(msg)}">View report</button></div>`:''}
+  <h1>${inr(t.col)} collected, ${pct}% of this year's fees</h1>
+  <div class="figs"><div class="fig1"><b>${inr(t.dem)}</b><span>Demand, ${t.live} homes</span></div><div class="fig1 blue"><b>${inr(t.col)}</b><span>Collected</span></div><div class="fig1"><b>${inr(t.pen)}</b><span>Pending check</span></div><div class="fig1 red"><b>${inr(t.out)}</b><span>Outstanding, ${un.length} unpaid homes</span></div></div>
+  <h2>Collection by street</h2><p class="small mute">Tap a colour to list only those homes.</p>
+  <div class="legend">${K.map(k=>`<button class="sm ${openSt==='*'&&openK===k?'pri':''}" data-act="seg" data-s="*" data-k="${k}"><i class="sw ${k}"></i>${SL[k]} (${all(k).length})</button>`).join('')}</div>
+  ${openSt==='*'?`<div class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><h3>${SL[openK]} homes, all streets (${all(openK).length})</h3><button class="sm" data-act="seg" data-s="*" data-k="${openK}">Close</button></div>${aList(all(openK))}</div>`:''}
+  <div class="scroll"><table><thead><tr><th>Street</th><th style="width:46%">Homes</th><th class="n">Paid</th><th class="n">Unpaid</th></tr></thead><tbody>
+  ${streets().map(([s,us])=>{const lv=us.filter(u=>u.status!=='Vacant'),n=lv.length||1,c={};K.forEach(k=>c[k]=lv.filter(u=>status(u)===k).length);const o=openSt===s;
+    return `<tr class="click" data-act="street" data-s="${esc(s)}"><td><b>${esc(sName(s))}</b><br><span class="small mute">${lv.length} homes</span></td><td><div class="sbar">${K.map(k=>c[k]?`<button class="${k}${o&&openK===k?' on':''}" style="width:${c[k]/n*100}%" data-act="seg" data-s="${esc(s)}" data-k="${k}" title="${SL[k]}: ${c[k]}" aria-label="${esc(sName(s))}, ${SL[k]}: ${c[k]}"></button>`:'').join('')}</div></td><td class="n">${Math.round(c.paid/n*100)}%</td><td class="n">${c.unpaid}</td></tr>
+    ${o?`<tr><td colspan="4" style="background:var(--panel)"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b>${openK?SL[openK]+' homes':'All homes'} in ${esc(sName(s))}</b><span class="row" style="gap:6px">${openK?`<button class="sm" data-act="street" data-s="${esc(s)}" data-all="1">Show all</button>`:''}<button class="sm" data-act="street" data-s="${esc(s)}" data-close="1">Close</button></span></div>${aList(us.filter(u=>!openK||status(u)===openK))}</td></tr>`:''}`}).join('')}
+  </tbody></table></div>
+  <section style="margin-top:28px"><h2>Funds</h2><p class="small mute">Tap a fund to see who gave how much.</p><div class="grid2">${S.funds.map(f=>{const c=fundSum(f.id);return `<button class="fundb" data-act="fundOpen" data-f="${f.id}"><span class="row" style="justify-content:space-between;width:100%"><span>${esc(f.name)}${f.open?'':' (closed)'}</span><span class="small">${inr(c)} / ${inr(f.target)}</span></span><span class="bar" style="width:100%;margin-top:6px"><i style="width:${Math.min(100,c/f.target*100)}%"></i></span></button>`}).join('')}</div></section>`};
+function aList(rows){return `<div class="scroll"><table class="stack"><thead><tr><th>Address</th><th>Resident</th><th>Mobile</th><th>Status</th><th class="n">Months</th></tr></thead><tbody>${rows.map(u=>`<tr class="click" data-act="unit" data-id="${u.id}"><td data-l="Address"><b>${esc(u.disp)}</b><br><span class="small mute">${u.memberNo?'No. '+u.memberNo+' · ':''}${esc(u.use)}</span></td><td data-l="Resident">${u.owner?esc(u.owner):'<span class="mute">Name not given</span>'}${u.tenant?`<br><span class="small mute">Tenant: ${esc(u.tenant)}</span>`:''}</td><td data-l="Mobile">${esc((u.phones||[u.phone]).filter(Boolean).join(', '))||'—'}</td><td data-l="Status">${stChip(status(u))}</td><td class="n" data-l="Months">${u.status==='Vacant'?'—':months(u)+'/12'}</td></tr>`).join('')||'<tr><td colspan="5">No homes match.</td></tr>'}</tbody></table></div>`}
+function fundModal(f){const ds=S.payments.filter(p=>p.type==='donation'&&p.fund===f.id&&p.status!=='rejected').sort((a,b)=>b.date.localeCompare(a.date));
+  return `<h2>${esc(f.name)}</h2><p class="mute">${ds.length} donations · ${inr(fundSum(f.id))} confirmed of ${inr(f.target)} target</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Donor</th><th>Address</th><th class="n">Amount</th><th>Status</th></tr></thead><tbody>${ds.map(p=>`<tr><td data-l="Date">${p.date}</td><td data-l="Donor">${esc(p.payer)}${p.anon?'<br><span class="small mute">Shown as Anonymous to members</span>':''}</td><td data-l="Address">${esc(U(p.unit).disp)}</td><td class="n" data-l="Amount">${inr(p.amount)}</td><td data-l="Status">${p.status==='confirmed'?'Confirmed':'Pending'}</td></tr>`).join('')||'<tr><td colspan="5">No donations yet.</td></tr>'}</tbody></table></div>
+  <div class="row" style="margin-top:12px"><button class="sm" data-act="fcsv" data-f="${f.id}">Download spreadsheet</button><button class="sm" data-act="fpdf" data-f="${f.id}">Download PDF</button></div>`}
+function unitModal(u){const s=status(u),m=months(u),ps=S.payments.filter(p=>p.unit===u.id);const who=u.status==='Rented'?u.tenant:u.owner;
+  const wa=`https://wa.me/91${u.phone}?text=${encodeURIComponent(`Namaste ${who}, a gentle reminder from B Block RWA: membership fee ${Y()} for ${u.disp} is due. Pay by UPI to ${S.settings.vpa}. Thank you.`)}`;
+  return `<h2>${esc(u.disp)}</h2><p>${stChip(s)} <span class="mute">${m} of 12 months paid</span></p>
+  <p><b>Owner</b> ${esc(u.owner)}${u.tenant?`<br><b>Tenant</b> ${esc(u.tenant)}`:''}<br><b>Mobile</b> ${esc(u.phone)} · <b>${esc(u.status)}</b> · ${esc(u.use)}</p>
+  <p><b>Family</b> ${u.family.map(f=>esc(f.name)+' ('+esc(f.rel)+')').join(', ')||'none listed'}</p>
+  <h3 style="margin:12px 0 6px">Payments, last 3 years</h3>${ps.map(p=>`<p class="small">${p.year||''} · ${p.date||'date not recorded'} · ${p.type==='fee'?(p.legacy?'membership':p.months+' mo fee'):'donation'} · ${amt(p.amount)} · ${esc(p.mode)} · ${esc(p.payer)} (${esc(p.ptype)}) · ${p.status}</p>`).join('')||'<p class="small mute">No payments in the last 3 years.</p>'}
+  <div class="row" style="margin-top:12px">${s!=='paid'&&s!=='vacant'&&u.phone?`<a class="btn" href="${wa}">WhatsApp reminder</a>`:''}${canEdit(u)?`<button data-act="edit" data-id="${u.id}">Edit details</button>`:''}</div>`}
+
+const USES=['House','Guest house','Office','Embassy','School','Other'];
+V.members=()=>`<h1>Members</h1><p class="mute">Find anyone by mobile, email, name or address${isRole('admin')||me.delegate?'; tap a row to view or edit':''}.</p>
+  <div class="filters"><input id="q" placeholder="Mobile, email, name or address" data-act-input="search">
+   <select id="qst" data-act-input="search" aria-label="Street"><option value="">All streets</option>${streets().map(([s])=>`<option value="${esc(s)}">${esc(sName(s))}</option>`).join('')}</select>
+   <select id="qs" data-act-input="search" aria-label="Status"><option value="">All statuses</option>${['paid','part','pending','unpaid','vacant'].map(k=>`<option value="${k}">${SL[k]}</option>`).join('')}</select>
+   <select id="qm" data-act-input="search" aria-label="Months paid"><option value="">Any months paid</option><option value="0">0 months</option><option value="1-5">1 to 5 months</option><option value="6-11">6 to 11 months</option><option value="12">Full year (12)</option></select>
+   <select id="qc" data-act-input="search" aria-label="Category"><option value="">All categories</option>${USES.map(c=>`<option>${c}</option>`).join('')}</select></div>
+  <div class="row" style="margin:12px 0;justify-content:space-between"><span id="mcount" class="small mute"></span><span class="row" style="gap:8px"><button class="sm" data-act="mcsv">Download spreadsheet</button><button class="sm" data-act="mpdf">Download PDF</button></span></div><div id="mlist">${mTable()}</div>`;
+function mFilter(){const g=id=>(document.getElementById(id)||{}).value||'';const q=g('q'),st=g('qst'),s=g('qs'),m=g('qm'),c=g('qc'),qq=norm(q)||q.trim().toLowerCase();
+  const mo=u=>{if(!m)return true;if(u.status==='Vacant')return false;const x=months(u);return m==='0'?x===0:m==='12'?x>=12:m==='1-5'?x>=1&&x<=5:x>=6&&x<=11};
+  return S.units.filter(u=>(!st||u.street===st)&&(!s||status(u)===s)&&(!c||u.use===c)&&mo(u)&&(!qq||[u.disp,u.owner,u.tenant,(u.phones||[]).join(' '),u.phone,u.tphone,u.email,u.memberNo].join(' ').toLowerCase().includes(qq)))}
+function mTable(){const rows=mFilter();setTimeout(()=>{const c=document.getElementById('mcount');if(c)c.textContent=rows.length+' of '+S.units.length+' addresses'},0);
+  return aList(rows.slice(0,100))+(rows.length>100?`<p class="mute small">Showing 100 of ${rows.length} here; downloads include all.</p>`:'')}
+const mRows=()=>mFilter().map(u=>[u.memberNo||'',u.disp,sName(u.street),u.house+u.suffix,u.floor+(u.part?' ('+u.part+')':''),u.use,u.status,u.owner,u.tenant,u.phone,u.tphone||'',u.email,SL[status(u)],u.status==='Vacant'?'':months(u)]);
+const mHead=['Member no.','Address','Street','House','Floor / part','Category','Occupancy','Owner','Tenant','Owner mobile','Tenant mobile','Email','Fee status','Months paid'];
+function addrPicker(p){return `<div class="grid2"><label>Street / road<select id="${p}s" data-act-input="aps" data-p="${p}"><option value="">Choose</option>${streets().map(([s])=>`<option value="${esc(s)}">${esc(sName(s))}</option>`).join('')}</select></label>
+  <label>House no.<select id="${p}h" data-act-input="aph" data-p="${p}" disabled><option>Choose street first</option></select></label></div><label>Floor / part<select id="${p}f" disabled><option>Choose house first</option></select></label>`}
+V.approvals=()=>{const op=S.approvals.filter(a=>a.status==='open'),reg=op.filter(a=>a.kind==='register'),chg=op.filter(a=>a.kind!=='register'),ex=S.ledger.filter(l=>l.status==='president'),cq=S.payments.filter(p=>p.status==='review');
+  return `<h1>Approvals</h1>
+  <h2 style="margin-top:20px">Cheques from members (${cq.length})</h2><p class="small mute">Approve once the supervisor has the cheque in hand; it then waits for the bank statement.</p>${cq.map(p=>{const c=p.chq||{},bad=[];if(!/rwa/i.test(c.payee||''))bad.push('payee is not the RWA');if(p.type==='fee'&&+c.amount!==fee(U(p.unit),p.months))bad.push('amount does not match the period');
+    return `<div class="card" style="margin-bottom:10px"><div class="row" style="align-items:flex-start">${p.imgF?`<button class="imgb" data-act="img" data-id="${p.id}" data-k="imgF"><img class="thumb" src="${p.imgF}" alt="Cheque front"></button>`:''}${p.imgB?`<button class="imgb" data-act="img" data-id="${p.id}" data-k="imgB"><img class="thumb" src="${p.imgB}" alt="Cheque back"></button>`:''}
+     <div style="flex:1;min-width:220px"><b>${esc(U(p.unit).disp)}</b> · ${esc(p.payer)} · ${p.type==='fee'?p.months+' months fee':'donation'}<br>Cheque ${esc(c.no)} · ${esc(c.bank)} · dated ${esc(c.date)} · ${inr(p.amount)}<br><span class="small">Pay to: ${esc(c.payee)} · Account holder: ${esc(c.drawer)}</span>${bad.length?`<p class="err">Check: ${bad.join('; ')}</p>`:''}</div></div>
+     <div class="row" style="margin-top:8px"><button class="pri sm" data-act="cq" data-id="${p.id}" data-ok="1">Approve</button><button class="sm warn" data-act="cq" data-id="${p.id}">Reject</button></div></div>`}).join('')||'<p class="mute">Nothing waiting.</p>'}
+  <h2 style="margin-top:20px">New residents who joined (${reg.length})</h2><p class="small mute">They can already pay; approving updates the address register.</p>${reg.map(a=>`<div class="card" style="margin-bottom:10px"><b>${esc(a.name)}</b> · ${esc(a.ptype)} · ${esc(a.phone)}${a.email?' · '+esc(a.email):''}<br>${a.unit!=null?esc(U(a.unit).disp):`<span class="mute">Address not in list:</span> ${esc(a.addr)}<div style="margin-top:8px">${addrPicker('ap'+a.id)}</div>`}
+   <div class="row" style="margin-top:8px"><button class="pri sm" data-act="appr" data-id="${a.id}" data-ok="1">Approve</button><button class="sm warn" data-act="appr" data-id="${a.id}">Reject</button></div></div>`).join('')||'<p class="mute">Nothing waiting.</p>'}
+  <h2 style="margin-top:20px">Profile changes from members (${chg.length})</h2>${chg.map(a=>`<div class="card" style="margin-bottom:10px"><b>${esc(U(a.unit).disp)}</b> · ${esc(a.field)}<br><span class="mute">${esc(a.from)}</span> → <b>${esc(a.to)}</b><div class="row" style="margin-top:8px"><button class="pri sm" data-act="appr" data-id="${a.id}" data-ok="1">Approve</button><button class="sm warn" data-act="appr" data-id="${a.id}">Reject</button></div></div>`).join('')||'<p class="mute">Nothing waiting.</p>'}
+  <h2 style="margin-top:20px">Expenses over ${inr(S.settings.limit)} (${ex.length})</h2>${ex.map(l=>`<div class="card" style="margin-bottom:10px"><b>${esc(l.head)}</b> · ${inr(l.amount)} · ${esc(l.party)}${l.chq?`<br><span class="small">Cheque ${esc(l.chq)}</span>`:''}<div class="row" style="margin-top:8px">${l.imgC?`<button class="sm" data-act="limg" data-id="${l.id}" data-k="imgC">Cheque photo</button>`:''}${l.imgBill?`<button class="sm" data-act="limg" data-id="${l.id}" data-k="imgBill">Bill</button>`:''}<button class="pri sm" data-act="lappr" data-id="${l.id}">Approve</button><button class="sm warn" data-act="lrej" data-id="${l.id}">Reject</button></div></div>`).join('')||'<p class="mute">Nothing waiting.</p>'}`};
+V.accounts=()=>{const ap=S.ledger.filter(l=>l.status==='approved');const r=ap.filter(l=>l.kind==='receipt').reduce((a,l)=>a+l.amount,0),x=ap.filter(l=>l.kind==='expense').reduce((a,l)=>a+l.amount,0);
+  const canAdd=isRole('staff','admin','bearer'),canAp=isRole('bearer','admin');
+  return `<h1>Other receipts and expenses</h1><div class="figs"><div class="fig1 blue"><b>${inr(r)}</b><span>Other receipts, approved</span></div><div class="fig1 red"><b>${inr(x)}</b><span>Expenses, approved</span></div><div class="fig1"><b>${S.ledger.filter(l=>l.status==='pending'||l.status==='president').length}</b><span>Awaiting approval</span></div></div>
+  ${canAdd?`<details class="card" ${isRole('staff')?'open':''}><summary><b>Add an entry</b></summary><form data-form="ledger" style="margin-top:12px"><div class="grid2">
+   <label>Type<select id="lk" data-act-input="lk"><option value="expense">Expense</option><option value="receipt">Receipt</option></select></label>
+   <label>Head<select id="lh">${HEADS.expense.map(h=>`<option>${h}</option>`).join('')}</select></label>
+   <label>Amount (₹)<input id="la" type="number" min="1" required></label><label>Date<input id="ld" type="date" value="${today()}"></label>
+   <label>Party / details<input id="lp" required></label><label>Mode<select id="lm"><option>Cheque</option><option>Bank transfer</option><option>UPI</option><option>Cash</option></select></label>
+   <label>Cheque no.<input id="lcn" inputmode="numeric" maxlength="6"></label><label>Cheque photo<input type="file" id="lcp" accept="image/*" capture="environment"></label>
+   <label>Bill / invoice photo<input type="file" id="lf" accept="image/*" capture="environment"></label></div>
+   <p class="small mute">Photos are saved to the storage set by the Admin. Treasurer approves every entry; expenses over ${inr(S.settings.limit)} also need the President.</p><button class="pri">Save for approval</button></form></details>`:''}
+  <div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr><th>Date</th><th>Head</th><th>Party</th><th class="n">Amount</th><th>Status</th><th>Photos</th><th></th></tr></thead><tbody>
+  ${S.ledger.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(l=>`<tr><td data-l="Date">${l.date}</td><td data-l="Head">${l.kind==='expense'?'Expense':'Receipt'}: ${esc(l.head)}${l.mode?`<br><span class="small mute">${esc(l.mode)}${l.chq?' '+esc(l.chq):''}</span>`:''}</td><td data-l="Party">${esc(l.party)}</td><td class="n" data-l="Amount">${inr(l.amount)}</td><td data-l="Status">${{pending:'Awaiting Treasurer',president:'Awaiting President',approved:'Approved',rejected:'Rejected'}[l.status]}</td>
+   <td data-l="Photos">${l.imgC?`<button class="sm" data-act="limg" data-id="${l.id}" data-k="imgC">Cheque</button> `:''}${l.imgBill?`<button class="sm" data-act="limg" data-id="${l.id}" data-k="imgBill">Bill</button>`:''}${!l.imgC&&!l.imgBill?'—':''}</td><td>${canAp&&l.status==='pending'?`<button class="sm pri" data-act="lappr" data-id="${l.id}">Approve</button>`:''}</td></tr>`).join('')}</tbody></table></div>`};
+V.record=()=>`<h1>Record a payment</h1><p class="mute">For cash, cheque or bank transfer received at the office. Cash is confirmed at once; cheque and transfer wait for the bank statement.</p>
+ <div class="card" style="margin-top:16px;max-width:640px"><label>Find member by mobile, email, name or address<input id="rq" data-act-input="rsearch" placeholder="e.g. 9810012345 or B 3/5"></label><div id="rres" class="pickl"></div><div id="rsel">${recUnit!=null?recSel():''}</div></div>
+ <form data-form="record" class="card" style="margin-top:16px;max-width:640px">
+  <div class="grid2"><label>For<select id="rt" data-act-input="rt"><option value="fee">Membership fee</option>${S.funds.filter(f=>f.open).map(f=>`<option value="${f.id}">Donation: ${esc(f.name)}</option>`).join('')}</select></label>
+  <label>Months / amount<select id="rm">${S.settings.open.map(p=>`<option value="${p}">${p} months${recUnit!=null?' · '+inr(fee(U(recUnit),p)):''}</option>`).join('')}</select><input id="ra" type="number" min="1" placeholder="Amount (₹)" style="display:none"></label>
+  <label>Mode<select id="rmode"><option>Cash</option><option>Cheque</option><option>Bank transfer</option></select></label><label>Cheque / ref no.<input id="rref"></label>
+  <label>Paid by<select id="rpt"><option>Owner</option><option>Tenant</option><option>Third party</option></select></label><label>Payer name<input id="rpn" required></label></div>
+  <p class="err" id="rerr"></p><button class="pri">Save payment</button></form>`;
+function recSel(){const u=U(recUnit);return `<div class="note"><b>${esc(u.disp)}</b> · ${esc(u.owner)}${u.tenant?' · tenant '+esc(u.tenant):''}<br>${stChip(status(u))} <span class="small">${months(u)} of 12 months paid</span></div>`}
+
+V.recon=()=>{const R=S.recon,pen=S.payments.filter(p=>p.status==='pending');const canLock=isRole('bearer','admin');
+  let h=`<h1>Reconciliation, ${MONTH}</h1><p class="mute">Match every UPI, cheque and transfer in the app against the RWA bank statement.</p>`;
+  if(R.locked)return h+`<div class="note">${MONTH} is locked by the Treasurer. Report sent to the President.</div>${repHtml(R.report)}`;
+  h+=`<div class="figs"><div class="fig1"><b>${pen.length}</b><span>Payments pending check</span></div><div class="fig1"><b>${inr(pen.reduce((a,p)=>a+p.amount,0))}</b><span>Value pending</span></div><div class="fig1"><b>${R.stmt?R.stmt.length:0}</b><span>Bank lines loaded</span></div></div>
+  <section class="card"><h2>1. Bank statement</h2><div class="row"><button data-act="sample">Load sample statement</button><label style="margin:0" class="btn">Upload CSV (date, amount, reference)<input type="file" id="csv" accept=".csv,text/csv" style="display:none"></label></div></section>`;
+  if(R.stmt){const r=match();
+    h+=`<section class="card" style="margin-top:16px"><h2>2. Auto-match result</h2><p><b>${r.matched.length}</b> matched on UTR + amount · <b>${r.mis.length+r.noBank.length+r.noApp.length}</b> exceptions</p>
+    ${r.matched.length?`<button class="pri" data-act="confirmAll">Confirm ${r.matched.length} matched payments and send receipts</button>`:''}
+    ${r.mis.map((x,i)=>`<div class="note"><b>Amount differs</b> · ${esc(U(x.p.unit).disp)} · app ${inr(x.p.amount)}, bank ${inr(x.l.amount)} · UTR ${esc(x.l.ref)}<div class="row"><button class="sm" data-act="ex" data-k="misA" data-i="${i}">Accept bank amount</button><button class="sm warn" data-act="ex" data-k="misR" data-i="${i}">Reject payment</button></div></div>`).join('')}
+    ${r.noBank.map((p,i)=>`<div class="note"><b>Not in bank yet</b> · ${esc(U(p.unit).disp)} · ${inr(p.amount)} · UTR ${esc(p.utr)} · ${p.date}<div class="row">${p.keep?'<span class="small"><b>Carried to next month</b></span>':`<button class="sm" data-act="ex" data-k="nbK" data-i="${i}">Keep pending to next month</button>`}<button class="sm warn" data-act="ex" data-k="nbR" data-i="${i}">Reject (UTR not found)</button></div></div>`).join('')}
+    ${r.noApp.map((l,i)=>`<div class="note"><b>Credit not in app</b> · ${inr(l.amount)} · ${esc(l.desc)} · ref ${esc(l.ref)}<div class="row"><input list="ulist2" id="na${i}" placeholder="Assign to address" style="max-width:240px"><button class="sm" data-act="ex" data-k="naA" data-i="${i}">Assign as fee</button><button class="sm" data-act="ex" data-k="naO" data-i="${i}">Book as other receipt</button></div></div>`).join('')}
+    <datalist id="ulist2">${S.units.map(u=>`<option value="${esc(u.disp)}">`).join('')}</datalist></section>
+    <section class="card" style="margin-top:16px"><h2>3. Lock month and report</h2>${canLock?`<button class="pri" data-act="lock" ${r.matched.length||r.mis.length||r.noApp.length||r.noBank.some(p=>!p.keep)?'disabled':''}>Lock ${MONTH} and send report to President</button><p class="small mute">Enabled once matched payments are confirmed and every exception has a decision.</p>`:'<p class="mute">The Treasurer locks the month after you clear the exceptions.</p>'}</section>`}
+  return h};
+function match(){const R=S.recon,res={matched:[],mis:[],noBank:[],noApp:[]};if(!R.stmt)return res;const used=new Set();
+  S.payments.filter(p=>p.status==='pending').forEach(p=>{const i=R.stmt.findIndex((l,j)=>!l.done&&!used.has(j)&&p.utr&&l.ref===p.utr);if(i>=0){used.add(i);const l=R.stmt[i];(l.amount===p.amount?res.matched:res.mis).push({p,l})}else res.noBank.push(p)});
+  R.stmt.forEach((l,j)=>{if(!l.done&&!used.has(j))res.noApp.push(l)});return res}
+function sampleStmt(){const pen=S.payments.filter(p=>p.status==='pending'&&p.utr);const st=[];
+  pen.forEach((p,i)=>{if(i===2)return;st.push({date:p.date,amount:i===4?p.amount-600:p.amount,ref:p.utr,desc:'UPI/'+p.payer})});
+  st.push({date:'2026-11-19',amount:2400,ref:'634100982211',desc:'UPI/NEHA ARORA/B BLK FEE'});return st}
+function repData(){const t=totals(),ap=S.ledger.filter(l=>l.status==='approved'),nov=S.payments.filter(p=>p.status==='confirmed'&&p.date.startsWith('2026-11'));
+  const fee=nov.filter(p=>p.type==='fee').reduce((a,p)=>a+p.amount,0),don={};nov.filter(p=>p.type==='donation').forEach(p=>don[p.fund]=(don[p.fund]||0)+p.amount);
+  const orc=ap.filter(l=>l.kind==='receipt'&&l.date.startsWith('2026-11')).reduce((a,l)=>a+l.amount,0),exp=ap.filter(l=>l.kind==='expense'&&l.date.startsWith('2026-11')).reduce((a,l)=>a+l.amount,0);
+  const open=812450,close=open+fee+Object.values(don).reduce((a,b)=>a+b,0)+orc-exp;
+  return {month:MONTH,open,fee,don,orc,exp,close,keep:S.payments.filter(p=>p.status==='pending').length,col:t.col,pct:Math.round(t.col/t.dem*100)}}
+function repHtml(d){if(!d)return'';const rows=[['Opening bank balance',d.open],['Membership fees received',d.fee],...Object.entries(d.don).map(([k,v])=>['Donations: '+(S.funds.find(f=>f.id===k)?.name||k),v]),['Other receipts',d.orc],['Expenses',-d.exp],['Closing bank balance',d.close]];
+  return `<div class="card" style="margin-top:16px"><h2>Reconciliation report, ${esc(d.month)}</h2><div class="scroll"><table><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${inr(r[1])}</td></tr>`).join('')}</tbody></table></div>
+  <p style="margin-top:12px">Bank and books agree after reconciling items. ${d.keep} payment(s) carried forward as pending. Fees collected this year: ${inr(d.col)} (${d.pct}%).</p>
+  <button class="sm" data-act="copy" data-t="${esc(rows.map(r=>r[0]+': '+inr(r[1])).join('\n'))}">Copy report</button></div>`}
+
+V.settings=()=>{const s=S.settings;return `<h1>Settings</h1><div class="grid2" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+  <form data-form="fees" class="card" style="grid-column:1/-1"><h2>Membership fee ${Y()}</h2><p class="small mute">Fixed once a year by the Admin, for each category. Tick the periods members may choose.</p>
+   <div class="row" style="margin-bottom:8px">${[3,6,9,12].map(p=>`<label style="color:var(--ink);margin:0"><input type="checkbox" id="po${p}" ${s.open.includes(p)?'checked':''} style="width:auto;min-height:0"> ${p} months</label>`).join('')}</div>
+   <div class="scroll"><table><thead><tr><th>Category</th>${[3,6,9,12].map(p=>`<th class="n">${p} mo (₹)</th>`).join('')}<th class="n">Homes</th></tr></thead><tbody>${USES.map((c,i)=>`<tr><td>${c}</td>${[3,6,9,12].map(p=>`<td class="n"><input id="t${i}_${p}" type="number" min="0" value="${s.tiers[c][p]}" style="width:96px;text-align:right" aria-label="${c} ${p} months"></td>`).join('')}<td class="n">${S.units.filter(u=>u.use===c).length}</td></tr>`).join('')}</tbody></table></div>
+   <div class="grid2" style="margin-top:12px"><label>Due date<input id="fdue" type="date" value="${s.due}"></label><label>Late fee (₹)<input id="flate" type="number" value="${s.late}"></label></div><button class="pri">Save fees</button></form>
+  <form data-form="methods" class="card"><h2>Payment methods</h2><p class="small mute">Switch each way of paying on or off for members.</p>
+   ${PM.map(([k,t,d])=>`<label class="tog"><input type="checkbox" id="pm_${k}" ${s.methods[k]?'checked':''}><span><b>${t}</b><br><span class="small mute">${d}</span></span></label>`).join('')}
+   <div class="grid2" style="margin-top:12px"><label>Gateway<select id="pgw">${['Cashfree','Razorpay','PhonePe PG'].map(o=>`<option ${o===s.gw?'selected':''}>${o}</option>`).join('')}</select></label><label>Gateway fee (% before GST)<input id="pgr" type="number" step="0.01" min="0" value="${s.gwRate}"></label></div>
+   <label>Card / net banking fee is paid by<select id="pgf"><option value="member" ${s.gwFee==='member'?'selected':''}>Member (added at checkout)</option><option value="rwa" ${s.gwFee==='rwa'?'selected':''}>RWA</option></select></label><button class="pri">Save payment methods</button></form>
+  <form data-form="bank" class="card"><h2>Bank and UPI</h2><label>UPI ID shown to members<input id="bvpa" value="${esc(s.vpa)}"></label>
+   <div class="grid2"><label>Account name<input id="ban" value="${esc(s.acct.name)}"></label><label>Account no.<input id="bno" value="${esc(s.acct.no)}"></label><label>IFSC<input id="bif" value="${esc(s.acct.ifsc)}"></label><label>Bank and branch<input id="bbk" value="${esc(s.acct.bank)}"></label></div>
+   <label>Expense limit needing President (₹)<input id="blim" type="number" value="${s.limit}"></label><button class="pri">Save</button></form></div>
+  <div class="grid2" style="margin-top:20px"><form data-form="store" class="card"><h2>Storage</h2><p class="small mute">Where the live app keeps its records and the photos of bills, cheques and receipts.</p>
+   <label>Database<select id="sdb">${['Firebase Firestore (free plan)','Google Sheets','Supabase (free plan)','RWA office computer'].map(o=>`<option ${o===s.store.db?'selected':''}>${o}</option>`).join('')}</select></label>
+   <label>Database name / link<input id="sdbl" value="${esc(s.store.dbLoc)}"></label>
+   <label>Bills, cheques and receipts<select id="sfl">${['Google Drive folder','Firebase Storage','RWA office computer'].map(o=>`<option ${o===s.store.files?'selected':''}>${o}</option>`).join('')}</select></label>
+   <label>Folder link<input id="sfll" value="${esc(s.store.filesLoc)}"></label><p class="small mute">Test version: everything stays in this browser.</p><button class="pri">Save storage</button></form>
+  <form data-form="sup" class="card"><h2>Cheque supervisor</h2><p class="small mute">Members paying by cheque are asked to call this person and hand over the cheque.</p><label>Name<input id="spn" value="${esc(s.sup.name)}"></label><label>Mobile<input id="spp" inputmode="tel" value="${esc(s.sup.phone)}"></label><button class="pri">Save</button></form></div>
+  <section class="card" style="margin-top:20px"><h2>Funds</h2>${S.funds.map(f=>`<div class="row" style="justify-content:space-between;margin-bottom:8px"><span>${esc(f.name)} · target ${inr(f.target)}</span><button class="sm" data-act="fund" data-f="${f.id}">${f.open?'Close':'Reopen'}</button></div>`).join('')}
+   <form data-form="newfund" class="row"><input id="nf" placeholder="New fund name" required style="flex:2"><input id="nt" type="number" placeholder="Target ₹" required style="flex:1"><button>Add fund</button></form></section>
+  <section class="card" style="margin-top:20px"><h2>Roles and delegation</h2><p class="small mute">Office bearers change after their term: set the end date and access stops on its own.</p><div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Term ends</th><th>Delegate edit rights</th></tr></thead><tbody>
+   ${S.users.map((u,i)=>`<tr><td data-l="Name">${esc(u.name)}<br><span class="small mute">${esc(u.email)}</span></td><td data-l="Role">${u.role==='admin'?'Admin / President':`<select data-act-input="role" data-i="${i}">${['bearer','staff','member'].map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${ROLE[r]}</option>`).join('')}</select>`}</td>
+   <td data-l="Term ends">${u.role==='member'?'—':`<input type="date" value="${esc(u.term)}" data-act-input="term" data-i="${i}">`}</td><td data-l="Delegate">${u.role==='bearer'?`<select data-act-input="dele" data-i="${i}"><option value="">None</option><option value="all" ${u.delegate&&u.delegate.scope==='all'?'selected':''}>All members, to 31 Mar 2027</option>${streets().map(([st])=>`<option value="${esc(st)}" ${u.delegate&&u.delegate.scope===st?'selected':''}>${esc(sName(st))} only</option>`).join('')}</select>`:'—'}</td></tr>`).join('')}</tbody></table></div>
+   <form data-form="newuser" class="grid2" style="margin-top:12px"><input id="nun" placeholder="Name" required><input id="nue" type="email" placeholder="Email" required><select id="nur"><option value="bearer">Office bearer</option><option value="staff">Office staff</option><option value="member">Member</option></select><input id="nua" list="ulist3" placeholder="Address (members)"><datalist id="ulist3">${S.units.map(u=>`<option value="${esc(u.disp)}">`).join('')}</datalist><button>Add user (password: welcome123)</button></form></section>
+  <section class="card" style="margin-top:20px"><h2>Audit log</h2>${S.audit.slice(0,12).map(a=>`<p class="small">${esc(a.at)} · ${esc(a.by)} · ${esc(a.t)}</p>`).join('')||'<p class="mute">No changes yet.</p>'}</section>`};
+
+const byDisp=d=>S.units.find(u=>u.disp.toLowerCase()===String(d).trim().toLowerCase());
+function confirmPay(p){p.status='confirmed';p.rno='R-'+(p.year||Y())+'-'+String(S.rno++).padStart(4,'0')}
+const A={
+ go:d=>{view=d.v;editUnit=null;render();scrollTo(0,0)},
+ close:()=>modal(''), ovl:(d,el,e)=>{if(e.target===el)modal('')},
+ reset:()=>{S=seed();me=null;L={stage:'id',id:'',err:''};render();toast('Test data reset')},
+ fill:d=>{L={stage:'id',id:d.e,err:''};render();document.getElementById('lidv').focus()},
+ lback:()=>{L={stage:'id',id:L.id||'',err:''};render()},
+ pwmode:()=>{L.stage='pw';L.err='';render()},
+ street:d=>{if(d.close){openSt=null;openK=null}else if(d.all){openSt=d.s;openK=null}else if(openSt===d.s&&!openK){openSt=null}else{openSt=d.s;openK=null}render()},
+ seg:d=>{if(openSt===d.s&&openK===d.k){openSt=null;openK=null}else{openSt=d.s;openK=d.k}render()},
+ fundOpen:d=>modal(fundModal(S.funds.find(f=>f.id===d.f))),
+ fcsv:d=>{const f=S.funds.find(x=>x.id===d.f),ds=S.payments.filter(p=>p.type==='donation'&&p.fund===f.id&&p.status!=='rejected');saveFile(f.name.replace(/\W+/g,'-')+'-donors.csv',csvOf(['Date','Donor','Anonymous','Address','Amount','Status'],ds.map(p=>[p.date,p.payer,p.anon?'Yes':'No',U(p.unit).disp,p.amount,p.status])))},
+ fpdf:d=>{const f=S.funds.find(x=>x.id===d.f),ds=S.payments.filter(p=>p.type==='donation'&&p.fund===f.id&&p.status!=='rejected');const b=pdfTable(f.name+' donors',['Date','Donor','Address','Amount','Status'],ds.map(p=>[p.date,p.payer+(p.anon?' (anon)':''),U(p.unit).disp,inr(p.amount),p.status]));if(b)saveFile(f.name.replace(/\W+/g,'-')+'-donors.pdf',b)},
+ mcsv:()=>saveFile('bblock-members.csv',csvOf(mHead,mRows())),
+ mpdf:()=>{const b=pdfTable('B Block members',['Address','Category','Owner','Tenant','Mobile','Status','Months'],mFilter().map(u=>[u.disp,u.use,u.owner,u.tenant,u.phone,SL[status(u)],u.status==='Vacant'?'':months(u)]));if(b)saveFile('bblock-members.pdf',b)},
+ rpdf:d=>{const p=S.payments.find(x=>x.id===+d.id),b=rcptPdf(p);if(b)saveFile('Receipt-'+p.rno+'.pdf',b)},
+ img:d=>{const p=S.payments.find(x=>x.id===+d.id);modal(`<h2>${d.k==='imgF'?'Cheque front':'Cheque back'}</h2><img src="${p[d.k]}" alt="" style="max-width:100%;border-radius:8px">`)},
+ limg:d=>{const l=S.ledger.find(x=>x.id===+d.id);modal(`<h2>${d.k==='imgC'?'Cheque':'Bill'} · ${esc(l.head)}</h2><img src="${l[d.k]}" alt="" style="max-width:100%;border-radius:8px">`)},
+ chq:d=>{const m=+d.m;draft={kind:'fee',months:m,amount:fee(U(me.unit),m),unit:me.unit,label:`Membership fee, ${m} months`};modal(chqSheet())},
+ chqFromPay:()=>modal(chqSheet()),
+ cread:async()=>{const st=document.getElementById('cstat'),btn=document.getElementById('cread');if(!SM){st.textContent='Automatic reading is not available here; please fill in the details below.';return}
+   btn.disabled=true;st.textContent='Reading the cheque…';
+   try{const lim=SM.limits?await SM.limits():{images:true};if(!lim.images)throw {message:'images off'};const imgs=[toBlob(draft.imgF)].concat(draft.imgB?[toBlob(draft.imgB)]:[]);
+     const r=await SM.json('You read Indian bank cheques. Image 1 is the front'+(draft.imgB?', image 2 the back':'')+'. Reply with only JSON: {"payee":string|null,"amount":number|null,"amountWords":string|null,"chequeNo":string|null,"bank":string|null,"date":"YYYY-MM-DD"|null,"accountHolder":string|null}. chequeNo is the 6-digit number at the bottom left of the MICR line. Use null for anything you cannot read.',{images:imgs,modelTier:'default'});
+     const set=(id,v)=>{if(v!=null&&v!=='')document.getElementById(id).value=v};set('cpay',r.payee);set('camt',r.amount);set('cno',r.chequeNo);set('cbank',r.bank);set('cdt',r.date);set('cdr',r.accountHolder);
+     st.textContent='Filled from the photo'+(r.amountWords?' (amount in words: '+r.amountWords+')':'')+'. Please check each field.'}
+   catch(e){st.textContent=(e&&e.code==='not_granted')?'Permission to read photos was not given; please fill in the details.':'Could not read the cheque; please fill in the details.'}
+   btn.disabled=false},
+ cq:d=>{const p=S.payments.find(x=>x.id===+d.id);if(d.ok){p.status='pending';log(`Approved cheque ${p.utr} ${inr(p.amount)} for ${U(p.unit).disp}`);toast('Approved; waits for the bank statement')}else{p.status='rejected';log(`Rejected cheque for ${U(p.unit).disp}`);toast('Rejected')}render()},
+ rpick:d=>{recUnit=+d.id;const u=U(recUnit);document.getElementById('rres').innerHTML='';document.getElementById('rq').value=u.disp;document.getElementById('rsel').innerHTML=recSel();document.getElementById('rpn').value=u.status==='Rented'?u.tenant:u.owner;document.getElementById('rpt').value=u.status==='Rented'?'Tenant':'Owner';document.getElementById('rm').innerHTML=S.settings.open.map(p=>`<option value="${p}">${p} months · ${inr(fee(u,p))}</option>`).join('')},
+ face:()=>{const u=S.device.face&&findId(S.device.face);if(!u||u.role!=='member'){toast('Sign in once with your mobile or email, then switch on Face ID under Account');return}
+   modal(`<h2>Look at your phone</h2><div class="scan" aria-hidden="true"></div><p class="mute" style="text-align:center">Checking Face ID for ${esc(u.name)} (simulated)</p>`);setTimeout(()=>{modal('');me=u;render();toast('Signed in with Face ID')},1300)},
+ account:()=>{const on=!!S.device.face&&S.device.face===(me.email||me.phone);modal(`<h2>Account</h2><p>${esc(me.name)} · ${esc(me.email||me.phone||'')}<br>${esc(me.title||ROLE[me.role])}${me.term?` · term ends ${esc(me.term)}`:''}</p>
+   ${me.role==='member'?`<div class="note">Face ID / fingerprint login on this device: <b>${on?'On':'Off'}</b><br><span class="small mute">Optional, for residents. Uses the phone's own Face ID, so your face never leaves the phone.</span></div>`:'<p class="small mute">Office bearers, staff and the Admin sign in with a password.</p>'}
+   <div class="row">${me.role==='member'?`<button data-act="faceTog">${on?'Turn off':'Turn on'} Face ID login</button>`:''}${S.inbox.length&&isRole('admin')?`<button data-act="inbox" data-i="0">Reports (${S.inbox.length})</button>`:''}<button class="warn" data-act="logout">Sign out</button></div>`)},
+ faceTog:()=>{const k=me.email||me.phone;S.device.face=S.device.face===k?null:k;save();A.account();toast(S.device.face?'Face ID login on':'Face ID login off')},
+ logout:()=>{me=null;modal('');L={stage:'id',id:'',err:''};render();scrollTo(0,0)},
+ inbox:d=>{const m=S.inbox[+d.i];m.read=true;modal(repHtml(m.data));render()},
+ period:d=>{draft={kind:'fee',months:+d.m};render()},
+ pay:d=>{const m=+d.m;draft={kind:'fee',months:m,amount:fee(U(me.unit),m),unit:me.unit,label:`Membership fee, ${m} months`};modal(paySheet())},
+ payStart:d=>{const m=+d.m;draft={kind:'fee',months:m,amount:fee(U(me.unit),m),unit:me.unit,label:`Membership fee, ${m} months`};modal(methodSheet())},
+ meth:d=>{modal(d.k==='upi'?paySheet():d.k==='gw'?gwSheet():d.k==='bank'?bankSheet():d.k==='chq'?chqSheet():methodSheet())},
+ gwPay:d=>{const dr=draft,f=+d.f;const p={year:dr.year||Y(),id:S.seq++,unit:dr.unit,type:dr.kind,fund:dr.fund,months:dr.kind==='fee'?dr.months:0,amount:dr.amount,fee:f,mode:'Card / net banking',utr:'pg_'+Date.now().toString(36),date:today(),status:'pending',payer:me.name,ptype:me.title&&me.title.includes('tenant')?'Tenant':'Owner'};confirmPay(p);S.payments.push(p);log(`Gateway payment ${inr(p.amount)} for ${U(p.unit).disp}`);draft=null;render();
+   modal(`<h2>Payment successful</h2><p>${inr(p.amount)} received${f?` (plus ${inr(f)} fee)`:''}. Receipt ${esc(p.rno)}.</p><div class="row"><button class="pri" data-act="rpdf" data-id="${p.id}">Save receipt PDF</button><button data-act="close">Done</button></div>`)},
+ help:()=>modal(helpModal()),
+ chatT:()=>{CH.open=!CH.open;paintChat();if(CH.open)setTimeout(()=>{const i=document.getElementById('chatq');if(i)i.focus()},50)},
+ chatOpen:()=>{modal('');CH.open=true;paintChat()},
+ donate:d=>{const f=S.funds.find(x=>x.id===d.f);modal(`<h2>Donate to ${esc(f.name)}</h2><div class="periods">${[500,1100,2100,5100].map(a=>`<button data-act="damt" data-a="${a}" data-f="${f.id}"><b>${inr(a)}</b></button>`).join('')}</div><form data-form="damt" data-f="${f.id}" class="row"><input id="dcu" type="number" min="1" placeholder="Other amount (₹)" style="flex:1"><button class="pri">Continue</button></form>`)},
+ damt:d=>{const f=S.funds.find(x=>x.id===d.f);draft={kind:'donation',fund:f.id,amount:+d.a,unit:me.unit,label:'Donation to '+f.name};modal(methodSheet())},
+ copy:d=>{try{navigator.clipboard.writeText(d.t).then(()=>toast('Copied'),()=>toast('Copy blocked; select the text instead'))}catch(e){toast('Copy blocked')}},
+ rcpt:d=>{const p=S.payments.find(x=>x.id===+d.id),t=rcptText(p);modal(`<h2>Receipt ${esc(p.rno)}</h2><pre style="white-space:pre-wrap;font:15px/1.6 Inter,sans-serif">${esc(t)}</pre><div class="row"><button class="pri" data-act="rpdf" data-id="${p.id}">Save PDF (to print)</button><button data-act="copy" data-t="${esc(t)}">Copy receipt</button></div>`)},
+ unit:d=>modal(unitModal(U(+d.id))),
+ edit:d=>{editUnit=JSON.parse(JSON.stringify(U(+d.id)));modal(`<h2>Edit ${esc(editUnit.disp)}</h2>${hForm(editUnit,true)}`)},
+ famadd:(d,el)=>{readForm(el.closest('form'));editUnit.family.push({name:'',rel:''});rehForm(el)},
+ famdel:(d,el)=>{readForm(el.closest('form'));editUnit.family.splice(+d.i,1);rehForm(el)},
+ filter:d=>{mapFilter=d.s;render()},
+ appr:d=>{const a=S.approvals.find(x=>x.id===+d.id);
+   if(a.kind==='register'){const usr=S.users.find(x=>x.phone===a.phone);
+     if(d.ok){let uid=a.unit;if(uid==null){const u=U(parseInt((document.getElementById('ap'+a.id+'f')||{}).value,10));if(!u){toast('Choose street, house and floor first');return}uid=u.id;if(usr)usr.unit=uid}
+       const u=U(uid);if(a.ptype==='Owner'){u.owner=a.name;u.phone=a.phone;if(a.email)u.email=a.email;if(u.status==='Vacant')u.status='Owner-occupied'}else if(a.ptype==='Tenant'){u.tenant=a.name;u.tphone=a.phone;u.status='Rented'}else u.family.push({name:a.name,rel:'Family'});
+       if(usr)usr.pending=false;a.status='approved';log(`Approved new resident ${a.name} at ${u.disp}`)}
+     else{if(usr)usr.pending='rejected';a.status='rejected';log(`Rejected new resident ${a.name}`)}render();toast('Done');return}
+   if(d.ok){U(a.unit)[a.field==='Owner name'?'owner':'status']=a.to;a.status='approved';log(`Approved ${a.field} for ${U(a.unit).disp}`)}else{a.status='rejected';log(`Rejected ${a.field} for ${U(a.unit).disp}`)}render();toast('Done')},
+ lappr:d=>{const l=S.ledger.find(x=>x.id===+d.id);l.status=l.status==='pending'&&l.kind==='expense'&&l.amount>S.settings.limit&&!isRole('admin')?'president':'approved';log(`${l.status==='approved'?'Approved':'Treasurer approved'} ${l.head} ${inr(l.amount)}`);render();toast(l.status==='president'?'Sent to President for final approval':'Approved')},
+ lrej:d=>{const l=S.ledger.find(x=>x.id===+d.id);l.status='rejected';log(`Rejected ${l.head}`);render()},
+ sample:()=>{S.recon.stmt=sampleStmt();render();toast('Sample statement loaded')},
+ confirmAll:()=>{const r=match();r.matched.forEach(x=>{confirmPay(x.p);x.l.done=true});log(`Confirmed ${r.matched.length} payments by reconciliation`);toast(`${r.matched.length} payments confirmed, receipts sent`);render()},
+ ex:d=>{const r=match(),i=+d.i;
+   if(d.k==='misA'){const x=r.mis[i];x.p.amount=x.l.amount;x.p.months=Math.max(0,Math.round(x.l.amount/(fee(U(x.p.unit),12)/12)));confirmPay(x.p);x.l.done=true}
+   if(d.k==='misR'){r.mis[i].p.status='rejected';r.mis[i].l.done=true}
+   if(d.k==='nbK'){r.noBank[i].keep=true}
+   if(d.k==='nbR'){r.noBank[i].status='rejected'}
+   if(d.k==='naA'){const u=byDisp(document.getElementById('na'+i).value);if(!u){toast('Pick an address from the list');return}const l=r.noApp[i];const p={year:Y(),id:S.seq++,unit:u.id,type:'fee',months:Math.round(l.amount/(fee(u,12)/12)),amount:l.amount,mode:'UPI',utr:l.ref,date:l.date,payer:l.desc,ptype:'Owner'};confirmPay(p);S.payments.push(p);l.done=true}
+   if(d.k==='naO'){const l=r.noApp[i];l.done=true;S.ledger.push({id:S.seq++,date:l.date,kind:'receipt',head:'Unidentified credit',amount:l.amount,party:l.desc,status:'approved',by:me.name})}
+   log('Reconciliation exception resolved');render()},
+ lock:()=>{const data=repData();S.recon.locked=true;S.recon.report=data;S.inbox.unshift({title:'Reconciliation report, '+MONTH,data,read:false});log('Locked '+MONTH);render();toast('Month locked; report sent to President')},
+ fund:d=>{const f=S.funds.find(x=>x.id===d.f);f.open=!f.open;log((f.open?'Reopened ':'Closed ')+f.name);render()}
+};
+function rehForm(el){const f=el.closest('form'),host=f.parentNode,full=!!f.elements.use;f.outerHTML=hForm(editUnit,full);void host}
+const F={
+ lid:f=>{const v=norm(f.querySelector('#lidv').value);if(!v||(!v.includes('@')&&v.length!==10)){L.err='Enter a 10-digit mobile number or an email.';render();return}
+   L={stage:'otp',id:v,match:findId(v),err:''};if(!L.match)L.stage='register';else if(L.match.role!=='member')L.stage='pw';render()},
+ otp:f=>{if(f.querySelector('#otpv').value.trim()!=='123456'){L.err='That OTP is not right. Try again.';render();return}signIn()},
+ lpw:f=>{if(f.querySelector('#pwv').value!==L.match.pass){L.err='Wrong password.';render();return}signIn()},
+ reg:f=>{const g=id=>f.querySelector(id),nl=g('#gnl').checked,ph=norm(g('#gp').value),uid=nl?null:parseInt(g('#gf').value,10);const er=t=>{document.getElementById('gerr').textContent=t};
+   if(ph.length!==10)return er('Enter a 10-digit mobile number.');if(!nl&&isNaN(uid))return er('Choose your street, house and floor.');if(nl&&!g('#gnlt').value.trim())return er('Write your address.');
+   if(findId(ph))return er('This mobile is already registered. Go back and sign in.');
+   const k=g('#gk').value,nmv=g('#gn').value.trim();if(!nmv)return er('Enter your name.');
+   L.newUser={email:norm(g('#ge').value)||'',phone:ph,name:nmv,role:'member',title:k==='Tenant'?'Member (tenant)':'Member',unit:uid,term:'',pending:true};
+   L.newAppr={id:S.seq++,kind:'register',unit:uid,addr:nl?g('#gnlt').value.trim():'',name:nmv,phone:ph,email:L.newUser.email,ptype:k,status:'open'};
+   L.match=L.newUser;L.id=ph;L.stage='otp';L.err='';render()},
+ paid:f=>{const v=f.querySelector('#utr').value.trim();if(!/^\d{12}$/.test(v)){document.getElementById('perr').textContent='UTR is 12 digits; find it in your UPI app under this payment.';return}
+   if(S.payments.some(p=>p.utr===v)){document.getElementById('perr').textContent='This UTR is already recorded.';return}
+   const d=draft;S.payments.push({year:d.year||Y(),id:S.seq++,unit:d.unit,type:d.kind,fund:d.fund,months:d.kind==='fee'?d.months:0,amount:d.amount,imgS:d.imgS||null,bank:d.shotBank||'',mode:'UPI',utr:v,date:today(),status:'pending',payer:f.querySelector('#pname').value.trim()||me.name,ptype:f.querySelector('#ptype').value,anon:!!(f.querySelector('#anon')||{}).checked});
+   draft=null;modal('');render();toast('Payment received. Receipt follows after the bank check.')},
+ damt:f=>{const a=+f.querySelector('#dcu').value;if(a>0)A.damt({a,f:f.dataset.f})},
+ house:f=>{readForm(f);const e=editUnit,u=U(e.id),inModal=!!f.closest('.modal');
+   if(!inModal&&isRole('member','bearer')){['owner','status'].forEach(k=>{if(e[k]!==u[k]){S.approvals.push({id:S.seq++,kind:'change',unit:u.id,field:k==='owner'?'Owner name':'Status',from:u[k],to:e[k],by:me.name,status:'open'});e[k]=u[k]}});}
+   ['owner','tenant','phone','email','status','use'].forEach(k=>{if(e[k]!==undefined)u[k]=e[k]});u.family=e.family.filter(x=>x.name);log('Updated household '+u.disp);
+   if(inModal){modal('');editUnit=null}render();toast(S.approvals.some(a=>a.status==='open'&&a.unit===u.id&&a.by===me.name)?'Saved. Owner/status change sent to Admin.':'Saved')},
+ ledger:async f=>{const imgC=await shrink(f.querySelector('#lcp').files[0],1200),imgBill=await shrink(f.querySelector('#lf').files[0],1200);const l={imgC,imgBill,mode:f.querySelector('#lm').value,chq:f.querySelector('#lcn').value.trim(),id:S.seq++,kind:f.querySelector('#lk').value,head:f.querySelector('#lh').value,amount:+f.querySelector('#la').value,date:f.querySelector('#ld').value,party:f.querySelector('#lp').value.trim(),status:'pending',by:me.name};
+   if(isRole('bearer','admin'))l.status=l.kind==='expense'&&l.amount>S.settings.limit&&!isRole('admin')?'president':'approved';S.ledger.push(l);log(`Entered ${l.kind} ${l.head} ${inr(l.amount)}`);render();toast(l.status==='approved'?'Saved and approved':'Saved, awaiting approval')},
+ record:f=>{const u=recUnit==null?null:U(recUnit);if(!u){document.getElementById('rerr').textContent='Find and pick the member first.';return}
+   const t=f.querySelector('#rt').value,mode=f.querySelector('#rmode').value,m=+f.querySelector('#rm').value;
+   const p={year:Y(),id:S.seq++,unit:u.id,type:t==='fee'?'fee':'donation',fund:t==='fee'?undefined:t,months:t==='fee'?m:0,amount:t==='fee'?fee(u,m):+f.querySelector('#ra').value,mode,utr:f.querySelector('#rref').value.trim()||null,date:today(),status:'pending',payer:f.querySelector('#rpn').value.trim(),ptype:f.querySelector('#rpt').value};
+   if(!(p.amount>0)){document.getElementById('rerr').textContent='Enter the amount.';return}
+   if(p.type==='fee'){const due=12-months(u)-feeP(u).filter(x=>x.status==='pending'||x.status==='review').reduce((a,x)=>a+x.months,0);if(m>due){document.getElementById('rerr').textContent=due>0?`Only ${due} months are left to pay for ${u.disp}.`:`${u.disp} has already paid (or is pending) for the full year.`;return}}
+   if(mode==='Cash')confirmPay(p);S.payments.push(p);recUnit=null;log(`Recorded ${mode} ${inr(p.amount)} for ${u.disp}`);render();toast(mode==='Cash'?`Saved. Receipt ${p.rno} issued.`:'Saved, pending bank check')},
+ fees:f=>{const s=S.settings;USES.forEach((c,i)=>[3,6,9,12].forEach(p=>s.tiers[c][p]=+f.querySelector(`#t${i}_${p}`).value));s.open=[3,6,9,12].filter(p=>f.querySelector('#po'+p).checked);s.due=f.querySelector('#fdue').value;s.late=+f.querySelector('#flate').value;log('Changed fee tiers');render();toast('Fee settings saved')},
+ methods:f=>{const s=S.settings;PM.forEach(([k])=>s.methods[k]=f.querySelector('#pm_'+k).checked);s.gw=f.querySelector('#pgw').value;s.gwRate=+f.querySelector('#pgr').value;s.gwFee=f.querySelector('#pgf').value;log('Payment methods: '+PM.filter(([k])=>s.methods[k]).map(x=>x[1]).join(', '));render();toast('Payment methods saved')},
+ bankpaid:f=>{const v=f.querySelector('#butr').value.trim().toUpperCase();if(!/^[A-Z0-9]{6,22}$/.test(v)){document.getElementById('berr').textContent='Enter the UTR / reference shown in your bank app (letters and numbers).';return}if(S.payments.some(p=>p.utr===v)){document.getElementById('berr').textContent='This reference is already recorded.';return}
+   const d=draft;S.payments.push({year:d.year||Y(),id:S.seq++,unit:d.unit,type:d.kind,fund:d.fund,months:d.kind==='fee'?d.months:0,amount:d.amount,imgS:d.imgS||null,bank:d.shotBank||'',mode:'Bank transfer',utr:v,date:today(),status:'pending',payer:me.name,ptype:me.title&&me.title.includes('tenant')?'Tenant':'Owner'});draft=null;modal('');render();toast('Transfer noted. Receipt follows after the bank check.')},
+ chat:async f=>{const q=f.querySelector('#chatq').value.trim();if(!q||CH.busy)return;CH.msgs.push({role:'user',content:q});
+   if(!SM){CH.msgs.push({role:'assistant',content:faqAnswer(q)});paintChat();return}
+   const hist=CH.msgs.slice(-10).map((m,i,a)=>i===a.length-1?{role:'user',content:chatCtx()+'\n\nQuestion: '+m.content}:m);const ans={role:'assistant',content:'Thinking…'};CH.msgs.push(ans);CH.busy=true;paintChat();
+   try{const r=await SM(hist,{modelTier:'quick',cache:false,onText:({text})=>{ans.content=text;const m=document.getElementById('chatm');if(m&&m.lastElementChild){m.lastElementChild.textContent=text;m.scrollTop=m.scrollHeight}}});ans.content=r.text||ans.content}
+   catch(e){ans.content=e&&e.code==='not_granted'?'The helper needs your permission to answer. '+faqAnswer(q):faqAnswer(q)}
+   CH.busy=false;paintChat()},
+ store:f=>{const s=S.settings.store;s.db=f.querySelector('#sdb').value;s.dbLoc=f.querySelector('#sdbl').value.trim();s.files=f.querySelector('#sfl').value;s.filesLoc=f.querySelector('#sfll').value.trim();log('Changed storage settings');render();toast('Storage saved')},
+ sup:f=>{S.settings.sup={name:f.querySelector('#spn').value.trim(),phone:norm(f.querySelector('#spp').value)};log('Changed cheque supervisor');render();toast('Saved')},
+ chq:async f=>{const g=id=>f.querySelector(id).value.trim(),er=t=>{document.getElementById('cerr').textContent=t},d=draft;
+   if(!d.imgF||!d.imgB)return er('Add photos of both sides of the cheque.');if(!/^\d{6}$/.test(g('#cno')))return er('Cheque number is 6 digits.');const amt=+g('#camt');if(!(amt>0))return er('Enter the amount.');
+   if(d.kind==='fee'&&amt!==d.amount)return er(`The cheque should be for ${inr(d.amount)} for ${d.months} months.`);if(!g('#cbank'))return er('Enter the bank name.');
+   S.payments.push({year:d.year||Y(),id:S.seq++,unit:d.unit,type:d.kind,fund:d.fund,months:d.kind==='fee'?d.months:0,amount:amt,mode:'Cheque',utr:g('#cno'),date:today(),status:'review',payer:g('#cdr')||me.name,ptype:'Owner',imgF:d.imgF,imgB:d.imgB,chq:{payee:g('#cpay'),amount:amt,no:g('#cno'),bank:g('#cbank'),date:g('#cdt'),drawer:g('#cdr')}});
+   log('Cheque submitted for '+U(d.unit).disp);draft=null;const sp=S.settings.sup;render();
+   modal(`<h2>Cheque sent for approval</h2><p>The President will approve it once the cheque is received.</p><div class="note"><b>Next step:</b> please call ${esc(sp.name)} on <b>${esc(sp.phone)}</b> and hand over the cheque.</div><p><a class="btn" href="tel:${esc(sp.phone)}">Call ${esc(sp.name)}</a></p><button class="pri" data-act="close">Done</button>`)},
+ bank:f=>{const s=S.settings;s.vpa=f.querySelector('#bvpa').value.trim();s.acct={name:f.querySelector('#ban').value.trim(),no:f.querySelector('#bno').value.trim(),ifsc:f.querySelector('#bif').value.trim().toUpperCase(),bank:f.querySelector('#bbk').value.trim()};s.limit=+f.querySelector('#blim').value;log('Changed bank/UPI settings');render();toast('Saved')},
+ newfund:f=>{S.funds.push({id:'f'+S.seq++,name:f.querySelector('#nf').value.trim(),target:+f.querySelector('#nt').value,open:true});log('Added fund');render()},
+ newuser:f=>{const r=f.querySelector('#nur').value,u=byDisp(f.querySelector('#nua').value);if(r==='member'&&!u){toast('Members need an address');return}
+   S.users.push({email:f.querySelector('#nue').value.trim(),pass:'welcome123',name:f.querySelector('#nun').value.trim(),role:r,title:ROLE[r],unit:u?u.id:null,term:r==='member'?'':'2027-03-31'});log('Added user');render();toast('User added')}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=A[b.dataset.act];if(f){if(b.tagName==='BUTTON'||b.tagName==='TR'||b.classList.contains('ovl'))f(b.dataset,b,e)}});
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();(F[f.dataset.form]||(()=>{}))(f)});
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.actInput;
+  if(k==='search')document.getElementById('mlist').innerHTML=mTable(document.getElementById('q').value,document.getElementById('qs').value);
+  if(k==='rsearch'){const q=norm(t.value)||t.value.toLowerCase(),r=q.length<2?[]:S.units.filter(u=>[u.disp,u.owner,u.tenant,u.phone,u.tphone,u.email].join(' ').toLowerCase().includes(q)).slice(0,6);document.getElementById('rres').innerHTML=r.map(u=>`<button type="button" data-act="rpick" data-id="${u.id}"><b>${esc(u.disp)}</b> · ${esc(u.status==='Rented'?u.tenant+' (tenant)':u.owner)} · ${esc(u.phone)}</button>`).join('')||(q.length>=2?'<p class="small mute">No member found. New residents can join from the sign-in page.</p>':'')}
+  if(k==='aps'){const p=t.dataset.p,us=S.units.filter(u=>u.street===t.value),hs=[...new Set(us.map(u=>u.house+u.suffix))];const h=document.getElementById(p+'h');h.disabled=!t.value;h.innerHTML='<option value="">Choose</option>'+hs.map(x=>`<option>${esc(x)}</option>`).join('');const fl=document.getElementById(p+'f');fl.disabled=true;fl.innerHTML='<option>Choose house first</option>'}
+  if(k==='aph'){const p=t.dataset.p,st=document.getElementById(p+'s').value,us=S.units.filter(u=>u.street===st&&(u.house+u.suffix)===t.value);const fl=document.getElementById(p+'f');fl.disabled=!us.length;fl.innerHTML=us.map(u=>`<option value="${u.id}">${esc(u.floor?u.floor+(u.part?' ('+u.part+')':''):'Whole house')}</option>`).join('')}
+  if(k==='gs-old'){const us=S.units.filter(u=>u.street===t.value),hs=[...new Set(us.map(u=>u.house+u.suffix))];const h=document.getElementById('gh');h.disabled=!t.value;h.innerHTML='<option value="">Choose</option>'+hs.map(x=>`<option>${esc(x)}</option>`).join('');const fl=document.getElementById('gf');fl.disabled=true;fl.innerHTML='<option>Choose house first</option>'}
+  if(k==='gh-old'){const st=document.getElementById('gs').value,us=S.units.filter(u=>u.street===st&&(u.house+u.suffix)===t.value);const fl=document.getElementById('gf');fl.disabled=!us.length;fl.innerHTML=us.map(u=>`<option value="${u.id}">${esc(u.floor?u.floor+(u.part?' ('+u.part+')':''):'Whole house')}</option>`).join('')}
+  if(k==='gnl'){document.getElementById('gnlt').style.display=t.checked?'':'none'}
+  if(k==='lk')document.getElementById('lh').innerHTML=HEADS[t.value].map(h=>`<option>${h}</option>`).join('');
+  if(k==='rt'){const fee=t.value==='fee';document.getElementById('rm').style.display=fee?'':'none';document.getElementById('ra').style.display=fee?'none':''}
+});
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset.actInput,i=+t.dataset.i;
+  if(k==='cimg'&&t.files[0]&&draft){shrink(t.files[0],1200).then(u=>{if(!u){toast('Could not read that photo');return}draft['img'+t.dataset.k]=u;document.getElementById('cprev').innerHTML=['imgF','imgB'].filter(x=>draft[x]).map(x=>`<img class="thumb" src="${draft[x]}" alt="${x==='imgF'?'Front':'Back'}">`).join('');const b=document.getElementById('cread');if(b)b.disabled=!draft.imgF})}
+  if(t.id==='csv'&&t.files[0]){t.files[0].text().then(tx=>{const st=tx.split(/\r?\n/).map(l=>l.split(',')).filter(c=>c.length>=3&&!isNaN(+c[1])).map(c=>({date:c[0].trim(),amount:+c[1],ref:c[2].trim(),desc:(c[3]||'Bank credit').trim()}));S.recon.stmt=st;render();toast(st.length+' bank lines loaded')})}
+  if(k==='role'){S.users[i].role=t.value;S.users[i].title=ROLE[t.value];log(`Role of ${S.users[i].name} set to ${ROLE[t.value]}`);render()}
+  if(k==='term'){S.users[i].term=t.value;log(`Term of ${S.users[i].name} ends ${t.value}`);save()}
+  if(k==='dele'){S.users[i].delegate=t.value?{scope:t.value,until:'2027-03-31'}:null;log(`Delegation for ${S.users[i].name}: ${t.value||'none'}`);save();toast('Delegation saved')}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')modal('')});
+// ===== Round 6: heading, years, payer check, complaints, notices, office checklists, pointers =====
+const Y=()=>S.settings.year;
+const amt=n=>n==null||n===''?'—':inr(n);
+function hdr(right){return `<header class="top"><div class="org"><div class="o1">RWA</div><div class="o2">‘B’ BLOCK RESIDENT’S ASSOCIATION</div><div class="o3">VASANT VIHAR, NEW DELHI-110057 · vvrwa.bblock@gmail.com</div></div><span class="sp"></span><div class="row" style="gap:8px;justify-content:flex-end">${right}</div></header>
+<div class="svc"><button data-act="svc" data-k="pay">Membership payment for ${Y()}</button><button data-act="svc" data-k="fund">Block development Fund</button><button data-act="svc" data-k="comp">House Repair / other complaints services</button></div>`}
+NAV.member=[['home','Home'],['complaints','Complaints'],['notices','Notices'],['house','Household'],['receipts','Receipts']];
+NAV.bearer=[['dash','Dash'],['members','Member'],['complaints','Complaints'],['office','Bank & cheques'],['accounts','Account'],['recon','Reconcile'],['house','My data']];
+NAV.staff=[['record','Record payment'],['complaints','Complaints'],['office','Bank & cheques'],['accounts','Account'],['recon','Reconcile']];
+NAV.admin=[['dash','Dash'],['members','Member'],['approvals','Approval'],['accounts','Account'],['recon','Reconcile'],['complaints','Complaints'],['notices','Notices'],['office','Bank & cheques'],['settings','Settings']];
+Object.assign(TABC,{complaints:['#a16207','#f2c94c'],notices:['#15803d','#6ee7a0'],office:['#4338ca','#a5b4fc']});
+const CCAT=['House repair','Water','Electricity','Drainage / sewer','Cleanliness','Security','Parking','Street light','Trees / park','Noise','Other'];
+const REFCAT={'House repair':['House repair'],'Water':['Water','House repair'],'Electricity':['Electricity','House repair'],'Drainage / sewer':['Water','House repair'],'Security':['Security','Emergency'],'Street light':['Electricity'],'Trees / park':['Trees / park'],'Cleanliness':['Cleanliness'],'Parking':['Security'],'Noise':['Security','Emergency'],'Other':['House repair']};
+const DEPCHK=['Cash counted twice and matches the cash book','Each cheque checked: date, payee "B Block RWA", amount in words and figures, signature','Cheques stamped "Account payee"; member no. and address written on the back','Deposit slip filled with each cheque no., bank and amount','Deposited within 1 working day of collection','Stamped counterfoil photographed (attach below)'];
+const MCHK=['Bank reconciliation done and month locked','Petty cash counted and matched','All expense bills attached and approved','Receipt numbers continuous; cancelled receipts recorded','Cheques pending clearance followed up','Open complaints reviewed','Audit log reviewed by President'];
+const CBRULES=['Enter every new cheque book in the register','Keep cheque books locked; one named key holder','Enter each cheque here before it is signed','Two signatories on every cheque','Mark spoilt leaves CANCELLED, keep them in the book and record them','Count unused leaves monthly and match the register','Record every stop-payment with the bank reference'];
+const ukey=()=>me?(me.email||me.phone):'';
+const nameTok=n=>String(n||'').toLowerCase().replace(/\b(mr|mrs|ms|miss|dr|capt?|col|shri|smt|prof|late|and)\b\.?/g,' ').split(/[^a-z]+/).filter(t=>t.length>=3);
+const sameish=(a,b)=>{const A=nameTok(a),B=nameTok(b);return A.some(t=>B.includes(t))};
+function lastPayer(u,p){const prev=S.payments.filter(x=>x.unit===u.id&&x.type==='fee'&&x.id!==p.id&&x.status!=='rejected'&&x.payer&&((x.year||0)<(p.year||Y())||x.id<p.id)).sort((a,b)=>(b.year||0)-(a.year||0)||b.id-a.id);return prev[0]}
+function payerChecks(){S.payments.forEach(p=>{if(p.ck||p.legacy||p.type!=='fee'){p.ck=1;return}p.ck=1;const u=U(p.unit),lp=lastPayer(u,p),ref=lp?lp.payer:u.owner;if(!ref||!p.payer)return;
+  if(!sameish(ref,p.payer)&&!sameish(u.owner,p.payer)&&!sameish(u.tenant,p.payer)){p.check='open';S.approvals.push({id:S.seq++,kind:'payer',unit:u.id,pid:p.id,prev:ref,prevYear:lp?(lp.year||''):'register',now:p.payer,status:'open'})}})}
+function arrears(u){const out=[];for(let y=S.settings.arrearsFrom;y<Y();y++){const m=Math.min(12,S.payments.filter(p=>p.unit===u.id&&p.type==='fee'&&p.year===y&&p.status==='confirmed').reduce((a,p)=>a+(p.months||12),0));if(m<12)out.push([y,12-m])}return out}
+function feeFor(u,mo){return [3,6,9,12].includes(mo)?fee(u,mo):Math.round(fee(u,12)*mo/12)}
+function tipBar(v){const k=ukey()+'|'+v;if(!HELP[v]||(S.tips||{})[k])return '';return `<div class="tip"><b>Tip</b><span>${esc(HELP[v][0])}${HELP[v][1]?' '+esc(HELP[v][1]):''}</span><button class="sm" data-act="tipok" data-k="${esc(k)}">Got it</button></div>`}
+function nextSteps(){const u=U(me.unit),items=[];const pp=feeP(u).filter(p=>p.status==='pending'||p.status==='review'),r=12-months(u)-pp.reduce((a,p)=>a+p.months,0);
+  arrears(u).forEach(([y,mo])=>items.push([`Membership for ${y} is still due: ${inr(feeFor(u,mo))}.`,`<button class="sm pri" data-act="payYear" data-y="${y}" data-m="${mo}">Pay ${y}</button>`]));
+  if(r>0)items.push([`Membership for ${Y()}: ${r} months due (${inr(feeFor(u,r))}).`,`<button class="sm pri" data-act="svc" data-k="pay">Pay now</button>`]);
+  pp.filter(p=>p.status==='review').forEach(p=>items.push([`Hand your cheque no. ${esc(p.utr)} to ${esc(S.settings.sup.name)} (call ${esc(S.settings.sup.phone)}).`,'']));
+  pp.filter(p=>p.status==='pending'&&p.mode==='Cheque').forEach(p=>items.push([`Cheque no. ${esc(p.utr)} is with the bank. Your permanent receipt comes once it clears.`,'']));
+  S.complaints.filter(c=>c.unit===me.unit&&c.status!=='Closed').forEach(c=>items.push([`Complaint ${c.no} (${esc(c.cat)}) is ${c.status.toLowerCase()}.`,`<button class="sm" data-act="cview" data-id="${c.id}">Open</button>`]));
+  const nr=notesFor().filter(n=>n.id>((S.nread||{})[ukey()]||0));if(nr.length)items.push([`${nr.length} new notice${nr.length>1?'s':''}: ${esc(nr[0].title)}.`,`<button class="sm" data-act="go" data-v="notices">Read</button>`]);
+  if(!items.length)return `<div class="note">All done for now. Thank you!</div>`;
+  return `<section class="card next"><h2>What to do next</h2>${items.map(([t,b])=>`<div class="row nx"><span>${t}</span>${b}</div>`).join('')}</section>`}
+function todo(){const it=[],a=(n,t,v)=>{if(n)it.push([n,t,v])};const op=S.approvals.filter(x=>x.status==='open');
+  if(isRole('admin')){a(S.payments.filter(p=>p.status==='review').length,'cheques waiting for your approval','approvals');a(op.filter(x=>x.kind==='payer').length,'payments where the payer differs from last year','approvals');a(op.filter(x=>x.kind==='register').length,'new residents to approve','approvals');a(op.filter(x=>x.kind==='change').length,'profile changes to approve','approvals');a(S.ledger.filter(l=>l.status==='president').length,'big expenses to approve','approvals')}
+  if(isRole('bearer','admin'))a(S.ledger.filter(l=>l.status==='pending').length,'expenses waiting for the Treasurer','accounts');
+  const old=S.complaints.filter(c=>c.status==='Open'&&(Date.parse(today())-Date.parse(c.date))/864e5>=3).length;a(S.complaints.filter(c=>c.status==='Open').length,`open complaints${old?` (${old} older than 3 days)`:''}`,'complaints');
+  a(S.payments.filter(p=>p.mode==='Cheque'&&p.status==='pending'&&!p.dep).length,'cheques to deposit in the bank','office');
+  a(S.payments.filter(p=>p.status==='pending'&&(p.dep||p.mode!=='Cheque')).length,'payments waiting for the bank statement','recon');
+  const mk=today().slice(0,7),done=Object.keys((S.checks||{})[mk]||{}).length;a(MCHK.length-done,`monthly checks not done for ${mk}`,'office');
+  S.books.forEach(b=>{const l=b.last-b.first+1-S.cheques.filter(c=>c.book===b.no).length;if(l<5)a(true,`cheque book ${b.no} has only ${l} leaves left`,'office')});
+  return `<section class="card next" style="margin-bottom:20px"><h2>To do</h2>${it.map(([n,t,v])=>`<div class="row nx"><span>${t[0].toUpperCase()+t.slice(1)}${n===true?'':': <b>'+n+'</b>'}</span><button class="sm" data-act="go" data-v="${v}">Open</button></div>`).join('')||'<p class="mute">Nothing waiting. Well done.</p>'}</section>`}
+const notesFor=()=>S.notices.filter(n=>(!n.until||n.until>=today())&&(n.aud==='all'||!me||me.role!=='member'||(me.unit!=null&&U(me.unit).street===n.aud))).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.id-a.id);
+V.notices=()=>{const ns=notesFor();S.nread=S.nread||{};const last=Math.max(0,...S.notices.map(n=>n.id));setTimeout(()=>{S.nread[ukey()]=last;save()},0);
+  return `<h1>Notices and circulars</h1>${isRole('admin')?`<details class="card" style="margin:16px 0"><summary><b>Post a notice</b></summary><form data-form="notice" style="margin-top:12px"><label>Title<input id="nt1" required maxlength="120"></label><label>Text<textarea id="nt2" rows="5" required></textarea></label>
+   <div class="grid2"><label>Who sees it<select id="nt3"><option value="all">All members</option>${streets().map(([s])=>`<option value="${esc(s)}">${esc(sName(s))} only</option>`).join('')}</select></label><label>Show until<input id="nt4" type="date"></label></div>
+   <label style="color:var(--ink)"><input type="checkbox" id="nt5" style="width:auto;min-height:0"> Pin to the top</label><button class="pri">Post notice</button></form></details>`:''}
+  ${ns.map(n=>`<article class="card notice" style="margin-top:12px"><div class="row" style="justify-content:space-between"><h3>${n.pin?'📌 ':''}${esc(n.title)}</h3><span class="small mute">${n.date}${n.aud!=='all'?' · '+esc(sName(n.aud)):''}</span></div><p style="white-space:pre-wrap;margin-top:8px">${esc(n.text)}</p><p class="small mute">Posted by ${esc(n.by)}</p>${isRole('admin')?`<button class="sm warn" data-act="ndel" data-id="${n.id}">Remove</button>`:''}</article>`).join('')||'<p class="mute" style="margin-top:12px">No notices right now.</p>'}`};
+function refList(cat){const cs=(REFCAT[cat]||['House repair']).flatMap(k=>S.contacts.filter(c=>c.cat===k));return cs.length?`<ul class="refs">${cs.map(c=>`<li><b>${esc(c.name)}</b>${c.phone?` · <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>`:' · <span class="mute">number to be added by the office</span>'}${c.notes?` <span class="small mute">${esc(c.notes)}</span>`:''}</li>`).join('')}</ul>`:'<p class="mute">No contacts for this yet.</p>'}
+V.complaints=()=>me.role==='member'?mComp():oComp();
+function mComp(){const mine=S.complaints.filter(c=>c.unit===me.unit).sort((a,b)=>b.id-a.id);
+  return `<h1>House repair and other complaints</h1><p class="mute">Tell the office what needs fixing. You get a complaint number and helpful contacts right away.</p>
+  <form data-form="comp" class="card" style="margin-top:16px"><div class="grid2"><label>What is it about?<select id="cc1" data-act-input="ccat">${CCAT.map(c=>`<option>${c}</option>`).join('')}</select></label><label>How urgent?<select id="cc3"><option>Normal</option><option>Urgent</option><option>Low</option></select></label></div>
+   <label>Describe the problem<textarea id="cc2" rows="4" required placeholder="e.g. Water leaking from the ceiling of the ground-floor bathroom since Monday"></textarea></label><label>Photo (optional)<input type="file" id="cc4" accept="image/*" capture="environment"></label>
+   <div class="small" id="ccref"><b>Useful contacts:</b>${refList(CCAT[0])}</div><p class="err" id="ccerr"></p><button class="pri">Register complaint</button></form>
+  <h2 style="margin-top:24px">My complaints</h2>${mine.map(c=>`<button class="card cbtn" data-act="cview" data-id="${c.id}"><span class="row" style="justify-content:space-between;width:100%"><b>${c.no} · ${esc(c.cat)}</b><span class="st ${c.status==='Closed'||c.status==='Resolved'?'paid':c.status==='In progress'?'pending':'unpaid'}">${c.status}</span></span><span class="small mute">${c.date} · ${esc(c.desc.slice(0,90))}</span></button>`).join('')||'<p class="mute">None so far.</p>'}`}
+function oComp(){const g=id=>(document.getElementById(id)||{}).value||'';const fs=g('cfs')||'open',fc=g('cfc');
+  const rows=S.complaints.filter(c=>(fs==='all'||(fs==='open'?c.status!=='Closed'&&c.status!=='Resolved':c.status===fs))&&(!fc||c.cat===fc)).sort((a,b)=>(a.status==='Open'?0:1)-(b.status==='Open'?0:1)||b.id-a.id);
+  return `<h1>Complaints</h1><div class="filters"><select id="cfs" data-act-input="crefresh"><option value="open" ${fs==='open'?'selected':''}>Open and in progress</option><option value="all" ${fs==='all'?'selected':''}>All</option>${['Open','In progress','Resolved','Closed'].map(s=>`<option ${fs===s?'selected':''}>${s}</option>`).join('')}</select><select id="cfc" data-act-input="crefresh"><option value="">All categories</option>${CCAT.map(c=>`<option ${fc===c?'selected':''}>${c}</option>`).join('')}</select></div>
+  <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>No.</th><th>Date</th><th>Address</th><th>About</th><th>Priority</th><th>Status</th><th class="n">Days</th><th>Assigned</th></tr></thead><tbody>${rows.map(c=>`<tr class="click" data-act="cview" data-id="${c.id}"><td data-l="No."><b>${c.no}</b></td><td data-l="Date">${c.date}</td><td data-l="Address">${esc(U(c.unit).disp)}</td><td data-l="About">${esc(c.cat)}<br><span class="small mute">${esc(c.desc.slice(0,60))}</span></td><td data-l="Priority">${esc(c.pri)}</td><td data-l="Status">${c.status}</td><td class="n" data-l="Days">${Math.round(((c.resolved?Date.parse(c.resolved):Date.parse(today()))-Date.parse(c.date))/864e5)}</td><td data-l="Assigned">${esc(c.assigned)||'—'}</td></tr>`).join('')||'<tr><td colspan="8">No complaints match.</td></tr>'}</tbody></table></div>
+  <section class="card" style="margin-top:24px"><h2>Service contacts for referrals</h2><div class="scroll"><table><tbody>${S.contacts.map((c,i)=>`<tr><td>${esc(c.cat)}</td><td><b>${esc(c.name)}</b>${c.notes?`<br><span class="small mute">${esc(c.notes)}</span>`:''}</td><td>${esc(c.phone)||'<span class="mute">add number</span>'}</td><td class="n">${isRole('admin','staff')?`<button class="sm warn" data-act="kdel" data-i="${i}">Remove</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+   ${isRole('admin','staff')?`<form data-form="contact" class="grid2" style="margin-top:12px"><select id="kc">${[...new Set(['Emergency',...CCAT])].map(c=>`<option>${c}</option>`).join('')}</select><input id="kn" placeholder="Name" required><input id="kp" placeholder="Phone" inputmode="tel"><input id="kt" placeholder="Notes (area, timing)"><button>Add contact</button></form>`:''}</section>`}
+function cModal(c){const o=me.role!=='member';
+  return `<h2>${c.no} · ${esc(c.cat)}</h2><p class="mute">${c.date} · ${esc(U(c.unit).disp)} · ${esc(c.by)}${o&&c.phone?' · '+esc(c.phone):''} · ${esc(c.pri)}</p><p style="white-space:pre-wrap">${esc(c.desc)}</p>${c.img?`<img src="${c.img}" alt="Complaint photo" style="max-width:100%;border-radius:8px;margin:8px 0">`:''}
+  <p><b>Status:</b> ${c.status}${c.assigned?` · assigned to ${esc(c.assigned)}`:''}${c.referral?`<br><b>Referred to:</b> ${esc(c.referral)}`:''}</p>
+  ${c.notes.length?`<h3 style="margin:10px 0 4px">Updates</h3>${c.notes.map(n=>`<p class="small">${esc(n.at)} · <b>${esc(n.by)}</b>: ${esc(n.t)}</p>`).join('')}`:''}
+  <h3 style="margin:10px 0 4px">Useful contacts</h3>${refList(c.cat)}
+  ${o?`<form data-form="cupd" data-id="${c.id}" style="margin-top:12px"><div class="grid2"><label>Status<select id="cu1">${['Open','In progress','Resolved','Closed'].map(s=>`<option ${s===c.status?'selected':''}>${s}</option>`).join('')}</select></label><label>Assigned to<input id="cu2" value="${esc(c.assigned)}"></label></div>
+   <label>Refer to<select id="cu3"><option value="">—</option>${S.contacts.map(k=>`<option ${c.referral===k.name+' '+k.phone?'selected':''}>${esc(k.name+' '+k.phone)}</option>`).join('')}</select></label><label>Add an update for the member<textarea id="cu4" rows="2"></textarea></label><button class="pri">Save</button></form>`
+   :`<div class="row" style="margin-top:12px"><button data-act="cadvice" data-id="${c.id}">Ask the helper for advice</button>${c.status==='Resolved'?`<button class="pri" data-act="cclose" data-id="${c.id}">Fixed, close it</button>`:''}</div>`}`}
+let officeTab='dep';
+V.office=()=>{const t=officeTab;return `<h1>Bank and cheques</h1><div class="row" style="margin:12px 0 16px">${[['dep','Bank deposits'],['mchk','Monthly checks'],['cb','Cheque book']].map(([k,l])=>`<button class="${k===t?'pri':''}" data-act="otab" data-k="${k}">${l}</button>`).join('')}</div>${t==='dep'?oDep():t==='mchk'?oMchk():oCb()}`};
+function oDep(){const tod=S.payments.filter(p=>p.mode==='Cheque'&&p.status==='pending'&&!p.dep);
+  return `<section class="card"><h2>New bank deposit</h2><form data-form="dep"><div class="grid2"><label>Date<input id="dp1" type="date" value="${today()}"></label><label>Deposit slip no.<input id="dp2" required></label><label>Cash (₹)<input id="dp3" type="number" min="0" value="0"></label><label>Counterfoil photo<input type="file" id="dp4" accept="image/*" capture="environment"></label></div>
+   <h3 style="margin:8px 0">Cheques in this deposit</h3>${tod.map(p=>`<label class="tog"><input type="checkbox" class="dpc" value="${p.id}" checked><span>Cheque ${esc(p.utr)} · ${esc(U(p.unit).disp)} · ${esc(p.payer)} · <b>${inr(p.amount)}</b></span></label>`).join('')||'<p class="mute small">No member cheques waiting to be deposited.</p>'}
+   <h3 style="margin:12px 0 4px">Checklist (tick every item)</h3>${DEPCHK.map((x,i)=>`<label class="tog"><input type="checkbox" class="dpk" id="dk${i}"><span>${esc(x)}</span></label>`).join('')}
+   <p class="err" id="dperr"></p><button class="pri" style="margin-top:8px">Save deposit</button></form></section>
+  <h2 style="margin-top:24px">Deposits</h2><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Slip</th><th class="n">Cash</th><th class="n">Cheques</th><th class="n">Total</th><th>By</th><th></th></tr></thead><tbody>${S.deposits.slice().reverse().map(d=>`<tr><td data-l="Date">${d.date}</td><td data-l="Slip">${esc(d.slip)}</td><td class="n" data-l="Cash">${inr(d.cash)}</td><td class="n" data-l="Cheques">${d.cheques.length} · ${inr(d.chqTotal)}</td><td class="n" data-l="Total"><b>${inr(d.cash+d.chqTotal)}</b></td><td data-l="By">${esc(d.by)}</td><td>${d.img?`<button class="sm" data-act="dimg" data-id="${d.id}">Counterfoil</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7">No deposits yet.</td></tr>'}</tbody></table></div>`}
+function oMchk(){const mk=today().slice(0,7),c=(S.checks||{})[mk]||{};
+  return `<section class="card"><h2>Monthly checks for ${mk}</h2><p class="small mute">Tick each item when done. The President reviews this list at the month-end.</p>${MCHK.map((x,i)=>`<div class="row nx"><span>${c[i]?'✓ ':''}${esc(x)}${c[i]?`<br><span class="small mute">Done by ${esc(c[i].by)} on ${c[i].on}</span>`:''}</span>${c[i]?'':`<button class="sm pri" data-act="mdone" data-i="${i}">Mark done</button>`}</div>`).join('')}</section>`}
+function oCb(){const used=b=>S.cheques.filter(c=>c.book===b.no);const nextLeaf=b=>{for(let n=b.first;n<=b.last;n++)if(!S.cheques.some(c=>c.book===b.no&&+c.no===n))return n;return ''};const ob=S.books.filter(b=>used(b).length<b.last-b.first+1);
+  return `<section class="card"><h2>Cheque books</h2><div class="scroll"><table><thead><tr><th>Book</th><th>Bank / account</th><th>Leaves</th><th class="n">Used</th><th class="n">Left</th><th>Kept by</th></tr></thead><tbody>${S.books.map(b=>{const l=b.last-b.first+1-used(b).length;return `<tr><td><b>${esc(b.no)}</b></td><td>${esc(b.bank)}</td><td>${b.first}–${b.last}</td><td class="n">${used(b).length}</td><td class="n" ${l<5?'style="color:var(--red);font-weight:600"':''}>${l}</td><td>${esc(b.kept)}</td></tr>`}).join('')}</tbody></table></div>
+   <details style="margin-top:12px"><summary><b>Add a new cheque book</b></summary><form data-form="book" class="grid2" style="margin-top:8px"><input id="bk1" placeholder="Book no. e.g. CB-02" required><input id="bk2" placeholder="Bank / account" value="${esc(S.settings.acct.bank)}"><input id="bk3" type="number" placeholder="First leaf no." required><input id="bk4" type="number" placeholder="Last leaf no." required><input id="bk5" placeholder="Kept by" value="Treasurer"><button>Add book</button></form></details></section>
+  <section class="card" style="margin-top:16px"><h2>Write a cheque</h2><p class="small mute">Enter it here before it is signed.</p><form data-form="chqout"><div class="grid2"><label>Book<select id="co1" data-act-input="cobook">${ob.map(b=>`<option value="${esc(b.no)}">${esc(b.no)} (next leaf ${nextLeaf(b)})</option>`).join('')}</select></label><label>Cheque no.<input id="co2" type="number" value="${ob[0]?nextLeaf(ob[0]):''}" required></label>
+   <label>Date<input id="co3" type="date" value="${today()}"></label><label>Payee<input id="co4" required></label><label>Amount (₹)<input id="co5" type="number" min="1" required></label><label>Purpose / expense head<input id="co6" required></label><label>Signed by (1)<input id="co7" required></label><label>Signed by (2)<input id="co8" required></label></div><p class="err" id="coerr"></p><button class="pri">Save cheque</button></form></section>
+  <h2 style="margin-top:24px">Cheques written</h2><div class="scroll"><table class="stack"><thead><tr><th>Cheque</th><th>Date</th><th>Payee</th><th class="n">Amount</th><th>Purpose</th><th>Signed by</th><th>Status</th></tr></thead><tbody>${S.cheques.slice().reverse().map(c=>`<tr><td data-l="Cheque"><b>${esc(c.no)}</b> <span class="small mute">${esc(c.book)}</span></td><td data-l="Date">${c.date}</td><td data-l="Payee">${esc(c.payee)}</td><td class="n" data-l="Amount">${c.status==='Cancelled'?'—':inr(c.amount)}</td><td data-l="Purpose">${esc(c.purpose)}</td><td data-l="Signed by">${esc(c.s1)}${c.s2?' & '+esc(c.s2):''}</td><td data-l="Status"><select data-act-input="cost" data-id="${c.id}" aria-label="Status">${['Issued','Cleared','Cancelled','Stopped'].map(s=>`<option ${s===c.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')||'<tr><td colspan="7">No cheques yet.</td></tr>'}</tbody></table></div>
+  <section class="card" style="margin-top:20px"><h2>Cheque book rules</h2><ol style="padding-left:20px;margin:0">${CBRULES.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>`}
+function ackText(p){const u=U(p.unit);return `B Block RWA, Vasant Vihar\nPROVISIONAL ACKNOWLEDGEMENT (not a receipt)\nCheque no. ${p.utr} ${p.chq&&p.chq.bank?'on '+p.chq.bank:''} for ${inr(p.amount)}\nfrom ${p.payer} for ${u.disp}${u.memberNo?' · Member no. '+u.memberNo:''}, membership ${p.year||Y()}\nA permanent receipt will be issued after the bank confirms the cheque has cleared.`}
+const _home0=V.home;V.home=()=>{const h=_home0();if(me.unit==null)return h;const ns=notesFor().slice(0,2);
+  return h.replace('<div class="grid2" style="margin-top:20px">',`${nextSteps()}${ns.length?`<section class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Notices</h2><button class="sm" data-act="go" data-v="notices">All notices</button></div>${ns.map(n=>`<p style="margin-top:10px"><b>${esc(n.title)}</b> <span class="small mute">${n.date}</span><br><span class="small">${esc(n.text.slice(0,160))}${n.text.length>160?'…':''}</span></p>`).join('')}</section>`:''}<div class="grid2" style="margin-top:20px">`)};
+const _dash0=V.dash;V.dash=()=>todo()+_dash0();
+const _rec0=V.record;V.record=()=>todo()+_rec0();
+V.receipts=()=>{const ps=S.payments.filter(p=>p.unit===me.unit).sort((a,b)=>(b.year||0)-(a.year||0)||String(b.date).localeCompare(String(a.date)));
+  const st=p=>p.status==='confirmed'?'Confirmed':p.status==='review'?'Cheque with President':p.status==='rejected'?'Rejected':p.mode==='Cheque'?'Cheque with bank (provisional)':'Pending bank check';
+  return `<h1>Payments and receipts</h1><p class="mute">Your payments for the last 3 years. Save or print the receipt of any confirmed payment.</p><div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr><th>Year</th><th>Date</th><th>For</th><th>Paid by</th><th class="n">Amount</th><th>Status</th><th></th></tr></thead><tbody>
+  ${ps.map(p=>`<tr><td data-l="Year"><b>${p.year||''}</b></td><td data-l="Date">${p.date||'—'}</td><td data-l="For">${p.type==='fee'?(p.legacy?'Membership':`Membership, ${p.months} months`):esc(S.funds.find(f=>f.id===p.fund)?.name)}</td><td data-l="Paid by">${esc(p.payer)}${p.ptype?` (${esc(p.ptype)})`:''}</td><td class="n" data-l="Amount">${amt(p.amount)}</td><td data-l="Status">${st(p)}</td>
+   <td>${p.legacy?(p.url&&/^https:\/\//.test(p.url)?`<a class="btn sm" href="${esc(p.url)}">Receipt ${esc(p.rno)}</a>`:esc(p.rno||'')):p.rno?`<div class="row" style="gap:6px;justify-content:flex-end"><button class="sm" data-act="rcpt" data-id="${p.id}">View</button><button class="sm pri" data-act="rpdf" data-id="${p.id}">Save PDF</button></div>`:p.mode==='Cheque'&&p.status!=='rejected'?`<button class="sm" data-act="ack" data-id="${p.id}">Acknowledgement</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7">No payments yet.</td></tr>'}</tbody></table></div>`};
+const _set0=V.settings;V.settings=()=>{const s=S.settings;return `<section class="card" style="margin-top:16px"><h2>Membership year and records</h2><form data-form="year" class="grid2"><label>Membership payment for<select id="yr1">${[2025,2026,2027,2028].map(y=>`<option ${y===s.year?'selected':''}>${y}</option>`).join('')}</select></label><label>Show unpaid dues from<select id="yr2">${[2024,2025,2026,2027,2028].map(y=>`<option ${y===s.arrearsFrom?'selected':''}>${y}</option>`).join('')}</select></label><button class="pri">Save</button></form>
+  <p class="small mute">Payment records are kept for 3 years (${s.year-2} to ${s.year}); older ones are removed when the year changes. 2024 history comes from the Receipt Control sheet (amounts were not recorded there).</p></section>
+  <section class="card" style="margin-top:16px"><h2>Google Sheet database</h2><p>The live records are set up in <a href="${SHEET}">B Block RWA – Database</a> (Members, Payments, Complaints, Notices, Bank deposits, Cheque books and more).</p><p class="small mute">Download everything from this app in the same layout, then in Google Sheets use File › Import to update the database.</p><button data-act="xlsx">Download all data for Google Sheets (.xlsx)</button></section>`+_set0()};
+const _ctx0=chatCtx;chatCtx=function(){let x=_ctx0();if(me&&me.unit!=null){const cs=S.complaints.filter(c=>c.unit===me.unit);x+=`\nTheir complaints: ${cs.map(c=>c.no+' '+c.cat+' '+c.status).join('; ')||'none'}.`}
+  if(me&&me.role!=='member'){x+=`\nOpen complaints: ${S.complaints.filter(c=>c.status==='Open').length}. Cheques waiting for approval: ${S.payments.filter(p=>p.status==='review').length}. Cheques to deposit: ${S.payments.filter(p=>p.mode==='Cheque'&&p.status==='pending'&&!p.dep).length}.`}
+  x+=`\nMembership year: ${Y()}. Cheques: no permanent receipt until the bank confirms clearance. Complaints: members register them under Complaints and get contacts for referral: ${S.contacts.filter(c=>c.phone).map(c=>c.name+' '+c.phone).join(', ')}. Latest notices: ${notesFor().slice(0,3).map(n=>n.title).join('; ')||'none'}.`;return x};
+HELP.complaints=['Choose what the problem is about, describe it and add a photo if you can.','You get a complaint number and contacts that can help; the office posts updates here.'];
+HELP.notices=['Circulars and notices from the RWA appear here, newest first.'];
+HELP.office=['Bank deposits: tick every checklist item before saving a deposit.','Monthly checks: mark each item done at month-end.','Cheque book: enter each cheque before signing; two signatures always.'];
+FAQ.push(['How do I register a complaint?','Open Complaints, choose the category, describe the problem, add a photo and tap Register. You get a complaint number and useful contacts.'],['When do I get a receipt for a cheque?','Only after the bank confirms the cheque has cleared. Until then you can view a provisional acknowledgement under Receipts.'],['Can I upload my payment screenshot?','Yes. On the UPI or bank transfer screen, upload the payment-done screenshot and the app reads the UTR and bank for you.']);
+async function readShot(file,target){const st=document.getElementById('shotst');const u=await shrink(file,1400);if(!u){st.textContent='Could not open that picture.';return}draft.imgS=u;
+  if(!SM){st.textContent='Screenshot saved. Automatic reading is not available here, so please type the UTR.';return}
+  st.textContent='Reading the screenshot…';
+  try{const r=await SM.json('This is a screenshot of an Indian UPI or bank transfer "payment successful" screen. Reply with only JSON: {"utr":string|null,"amount":number|null,"paidVia":string|null,"bank":string|null,"date":string|null,"payee":string|null,"success":boolean|null}. utr is the UPI transaction ID / UTR / reference number (usually 12 digits for UPI). paidVia is the app (GPay, PhonePe, Paytm, BHIM or bank app). bank is the payer bank shown. Use null if not visible.',{images:[toBlob(u)],modelTier:'default'});
+    if(r.utr)document.getElementById(target).value=String(r.utr).replace(/\s/g,'');draft.shotBank=[r.paidVia,r.bank].filter(Boolean).join(' · ');
+    const warn=[];if(r.amount&&+r.amount!==draft.amount)warn.push(`amount on screenshot is ${inr(r.amount)}, expected ${inr(draft.amount)}`);if(r.success===false)warn.push('the screenshot does not show a successful payment');if(r.payee&&!/rwa|resident|b\s*block/i.test(r.payee))warn.push('payee may not be the RWA ('+r.payee+')');
+    st.innerHTML=`Found: UTR <b>${esc(r.utr||'not found')}</b>${draft.shotBank?' · '+esc(draft.shotBank):''}${r.amount?' · '+inr(r.amount):''}${r.date?' · '+esc(r.date):''}. Please check.${warn.length?`<br><span class="err">Check: ${esc(warn.join('; '))}</span>`:''}`}
+  catch(e){st.textContent=e&&e.code==='not_granted'?'Permission to read pictures was not given; please type the UTR.':'Could not read the screenshot; please type the UTR.'}}
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset.actInput;
+  if(k==='shot'&&t.files[0]&&draft)readShot(t.files[0],t.dataset.t);
+  if(k==='cost'){const c=S.cheques.find(x=>x.id===+t.dataset.id);c.status=t.value;if(t.value==='Cleared')c.cleared=today();log(`Cheque ${c.no} marked ${t.value}`);render()}
+  if(k==='cobook'){const b=S.books.find(x=>x.no===t.value);for(let n=b.first;n<=b.last;n++)if(!S.cheques.some(c=>c.book===b.no&&+c.no===n)){document.getElementById('co2').value=n;break}}
+});
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.actInput;
+  if(k==='ccat'){document.getElementById('ccref').innerHTML='<b>Useful contacts:</b>'+refList(t.value)}
+  if(k==='crefresh'){const m=document.querySelector('main');const fs=document.getElementById('cfs').value,fc=document.getElementById('cfc').value;m.innerHTML=tipBar(view)+V.complaints()}
+});
+Object.assign(A,{
+ svc:d=>{if(!me){toast('Please sign in first with your mobile number or email');const i=document.getElementById('lidv');if(i)i.focus();return}
+   if(d.k==='comp'){view='complaints';render();return}
+   if(d.k==='fund'){const f=S.funds.find(x=>x.id==='dev');if(me.role==='member'){if(f&&f.open)A.donate({f:'dev'});else toast('The development fund is not open right now')}else modal(fundModal(f));return}
+   if(me.role==='member'){view='home';render();const u=U(me.unit);if(u&&12-months(u)>0){const b=document.querySelector('[data-act=payStart]');if(b)b.scrollIntoView({block:'center'})}}else{view=NAV[me.role][0][0];render()}},
+ payYear:d=>{const y=+d.y,mo=+d.m,u=U(me.unit);draft={kind:'fee',year:y,months:mo,amount:feeFor(u,mo),unit:me.unit,label:`Membership for ${y}, ${mo} months`};modal(methodSheet())},
+ tipok:d=>{S.tips=S.tips||{};S.tips[d.k]=1;save();const t=document.querySelector('.tip');if(t)t.remove()},
+ cview:d=>modal(cModal(S.complaints.find(c=>c.id===+d.id))),
+ cadvice:d=>{const c=S.complaints.find(x=>x.id===+d.id);modal('');CH.open=true;paintChat();const i=document.getElementById('chatq');if(i){i.value=`My complaint ${c.no} is about ${c.cat}: "${c.desc.slice(0,200)}". What can I do meanwhile and whom should I contact?`;i.focus()}},
+ cclose:d=>{const c=S.complaints.find(x=>x.id===+d.id);c.status='Closed';c.notes.push({at:today(),by:me.name,t:'Member confirmed it is fixed.'});modal('');render();toast('Thank you. Complaint closed.')},
+ kdel:d=>{S.contacts.splice(+d.i,1);log('Removed a service contact');render()},
+ ndel:d=>{S.notices=S.notices.filter(n=>n.id!==+d.id);log('Removed a notice');render()},
+ otab:d=>{officeTab=d.k;render()},
+ mdone:d=>{const mk=today().slice(0,7);S.checks=S.checks||{};S.checks[mk]=S.checks[mk]||{};S.checks[mk][d.i]={by:me.name,on:today()};log('Monthly check done: '+MCHK[+d.i]);render()},
+ dimg:d=>{const x=S.deposits.find(y=>y.id===+d.id);modal(`<h2>Counterfoil · slip ${esc(x.slip)}</h2><img src="${x.img}" alt="" style="max-width:100%;border-radius:8px">`)},
+ ack:d=>{const p=S.payments.find(x=>x.id===+d.id),t=ackText(p);modal(`<h2>Provisional acknowledgement</h2><pre style="white-space:pre-wrap;font:15px/1.6 Inter,sans-serif">${esc(t)}</pre><button data-act="copy" data-t="${esc(t)}">Copy</button>`)},
+ pchk:d=>{const a=S.approvals.find(x=>x.id===+d.id),p=S.payments.find(x=>x.id===a.pid),u=U(a.unit);
+   if(d.k==='family'){p.check='family';log(`Payer ${a.now} for ${u.disp} confirmed as family`)}else if(d.k==='new'){p.check='new';u.owner=a.now;log(`New resident at ${u.disp}: ${a.now}`)}else{p.check='same';log(`Payer ${a.now} for ${u.disp} accepted`)}
+   a.status='approved';render();toast('Done')},
+ xlsx:()=>{if(!window.XLSX){toast('Spreadsheet tool did not load; use the Member page downloads');return}const X=XLSX,wb=X.utils.book_new(),add=(n,rows)=>X.utils.book_append_sheet(wb,X.utils.json_to_sheet(rows.length?rows:[{}]),n);
+   add('Members',S.units.map(u=>({'Member no.':u.memberNo||'',Address:u.disp,Street:sName(u.street),'House no.':u.house,Suffix:u.suffix,Floor:u.floor,Part:u.part,Category:u.use,Occupancy:u.status,'Resident / owner name':u.owner,'Tenant name':u.tenant,'Mobile 1':(u.phones||[u.phone])[0]||'','Mobile 2':(u.phones||[])[1]||'',Email:u.email})));
+   add('Payments',S.payments.map(p=>{const u=U(p.unit);return {'Receipt no.':p.rno||'',Date:p.date,'Membership year':p.year||'','Member no.':u.memberNo||'',Address:u.disp,'Payer name':p.payer,'Payer type':p.ptype,'Payment for':p.type==='fee'?'Membership':p.fund==='dev'?'Development fund':'Donation',Fund:p.type==='donation'?(S.funds.find(f=>f.id===p.fund)||{}).name:'',Months:p.months||'','Amount (Rs)':p.amount??'',Mode:p.mode,'UTR / cheque no.':p.utr||'','Bank / app':p.bank||(p.chq&&p.chq.bank)||'',Status:p.status==='confirmed'?'Confirmed':p.status==='review'?'Provisional':p.status==='rejected'?'Rejected':'Pending','Payer check':p.check||''}}));
+   add('Complaints',S.complaints.map(c=>({'Complaint no.':c.no,Date:c.date,'Member no.':U(c.unit).memberNo||'',Address:U(c.unit).disp,'Raised by':c.by,Mobile:c.phone,Category:c.cat,Description:c.desc,Priority:c.pri,'Assigned to':c.assigned,'Referral given':c.referral,Status:c.status,'Resolved on':c.resolved||''})));
+   add('Notices',S.notices.map(n=>({'Notice no.':n.id,Date:n.date,Title:n.title,Text:n.text,Audience:n.aud==='all'?'All members':sName(n.aud),'Posted by':n.by,'Show until':n.until||''})));
+   add('Bank deposits',S.deposits.map(d=>({Date:d.date,'Deposit slip no.':d.slip,'Cash (Rs)':d.cash,'No. of cheques':d.cheques.length,'Cheques total (Rs)':d.chqTotal,'Total (Rs)':d.cash+d.chqTotal,'Deposited by':d.by,'Checklist done':'Yes'})));
+   add('Cheque books',S.books.map(b=>({'Book no.':b.no,'Bank / account':b.bank,'First leaf':b.first,'Last leaf':b.last,'Received on':b.recv,'Kept by':b.kept})));
+   add('Cheques issued',S.cheques.map(c=>({'Cheque no.':c.no,'Book no.':c.book,Date:c.date,Payee:c.payee,'Amount (Rs)':c.amount,'Purpose / expense head':c.purpose,'Signed by 1':c.s1,'Signed by 2':c.s2,Status:c.status,'Cleared on':c.cleared||''})));
+   saveFile('B-Block-RWA-data-'+today()+'.xlsx',new Blob([X.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}
+});
+Object.assign(F,{
+ notice:f=>{S.notices.push({id:S.seq++,date:today(),title:f.querySelector('#nt1').value.trim(),text:f.querySelector('#nt2').value.trim(),aud:f.querySelector('#nt3').value,until:f.querySelector('#nt4').value,pin:f.querySelector('#nt5').checked,by:me.name});log('Posted notice');render();toast('Notice posted')},
+ comp:async f=>{const d=f.querySelector('#cc2').value.trim();if(d.length<10){document.getElementById('ccerr').textContent='Please describe the problem in a few words more.';return}
+   const img=await shrink(f.querySelector('#cc4').files[0],1200),u=U(me.unit);const c={id:S.seq++,no:'C-'+String(S.cseq=(S.cseq||0)+1).padStart(4,'0'),date:today(),unit:me.unit,by:me.name,phone:me.phone||u.phone||'',cat:f.querySelector('#cc1').value,desc:d,pri:f.querySelector('#cc3').value,img,status:'Open',assigned:'',referral:'',notes:[]};
+   S.complaints.push(c);log('Complaint '+c.no+' registered');render();modal(`<h2>Complaint ${c.no} registered</h2><p>The office will look into it and post updates under Complaints.</p><h3 style="margin:10px 0 4px">Meanwhile, these may help</h3>${refList(c.cat)}<div class="row" style="margin-top:12px"><button data-act="cadvice" data-id="${c.id}">Ask the helper for advice</button><button class="pri" data-act="close">Done</button></div>`)},
+ cupd:f=>{const c=S.complaints.find(x=>x.id===+f.dataset.id),s=f.querySelector('#cu1').value,n=f.querySelector('#cu4').value.trim(),r=f.querySelector('#cu3').value;
+   if(s!==c.status)c.notes.push({at:today(),by:me.name,t:'Status: '+s});if(n)c.notes.push({at:today(),by:me.name,t:n});if(r&&r!==c.referral)c.notes.push({at:today(),by:me.name,t:'Referred to '+r});
+   c.status=s;c.assigned=f.querySelector('#cu2').value.trim();c.referral=r;if(s==='Resolved'||s==='Closed')c.resolved=c.resolved||today();log('Updated complaint '+c.no);modal('');render();toast('Complaint updated')},
+ contact:f=>{S.contacts.push({cat:f.querySelector('#kc').value,name:f.querySelector('#kn').value.trim(),phone:f.querySelector('#kp').value.trim(),notes:f.querySelector('#kt').value.trim()});log('Added service contact');render()},
+ dep:async f=>{const er=t=>{document.getElementById('dperr').textContent=t};if(![...f.querySelectorAll('.dpk')].every(x=>x.checked))return er('Tick every checklist item before saving.');
+   const ids=[...f.querySelectorAll('.dpc:checked')].map(x=>+x.value),ps=S.payments.filter(p=>ids.includes(p.id)),cash=+f.querySelector('#dp3').value||0;if(!ps.length&&!cash)return er('Add cash or at least one cheque.');
+   const img=await shrink(f.querySelector('#dp4').files[0],1200);if(!img)return er('Attach the photo of the stamped counterfoil.');
+   const dd={id:S.seq++,date:f.querySelector('#dp1').value,slip:f.querySelector('#dp2').value.trim(),cash,cheques:ids,chqTotal:ps.reduce((a,p)=>a+p.amount,0),img,by:me.name};ps.forEach(p=>p.dep=dd.id);S.deposits.push(dd);log(`Bank deposit slip ${dd.slip}: ${inr(cash+dd.chqTotal)}`);render();toast('Deposit saved')},
+ book:f=>{const a=+f.querySelector('#bk3').value,b=+f.querySelector('#bk4').value;if(!(b>=a)){toast('Last leaf must be after the first');return}S.books.push({no:f.querySelector('#bk1').value.trim(),bank:f.querySelector('#bk2').value.trim(),first:a,last:b,recv:today(),kept:f.querySelector('#bk5').value.trim()});log('Added cheque book');render()},
+ chqout:f=>{const g=id=>f.querySelector(id).value.trim(),bk=S.books.find(b=>b.no===g('#co1')),n=+g('#co2');const er=t=>{document.getElementById('coerr').textContent=t};
+   if(!bk)return er('Add a cheque book first.');if(n<bk.first||n>bk.last)return er(`Cheque no. must be between ${bk.first} and ${bk.last} for ${bk.no}.`);if(S.cheques.some(c=>c.book===bk.no&&+c.no===n))return er('That leaf is already used.');if(g('#co7').toLowerCase()===g('#co8').toLowerCase())return er('Two different signatories are needed.');
+   S.cheques.push({id:S.seq++,book:bk.no,no:String(n),date:g('#co3'),payee:g('#co4'),amount:+g('#co5'),purpose:g('#co6'),s1:g('#co7'),s2:g('#co8'),status:'Issued'});log(`Cheque ${n} to ${g('#co4')} ${inr(+g('#co5'))}`);render();toast('Cheque saved')},
+ year:f=>{const s=S.settings,y=+f.querySelector('#yr1').value;s.arrearsFrom=Math.min(+f.querySelector('#yr2').value,y);if(y!==s.year){s.year=y;const before=S.payments.length;S.payments=S.payments.filter(p=>!p.year||p.year>=y-2);log(`Membership year set to ${y}; ${before-S.payments.length} records older than ${y-2} removed`)}render();toast('Saved')}
+});
+
+function payerSec(){const ps=S.approvals.filter(a=>a.status==='open'&&a.kind==='payer');return `<h2 style="margin-top:20px">Payer different from last year (${ps.length})</h2><p class="small mute">Could be a family member. Confirm before treating the payer as a new resident.</p>${ps.map(a=>`<div class="card" style="margin-bottom:10px"><b>${esc(U(a.unit).disp)}</b>${U(a.unit).memberNo?' · member no. '+U(a.unit).memberNo:''}<br>Paid now by <b>${esc(a.now)}</b> · ${a.prevYear==='register'?'register name':'paid in '+a.prevYear+' by'} <b>${esc(a.prev)}</b><div class="row" style="margin-top:8px"><button class="pri sm" data-act="pchk" data-id="${a.id}" data-k="family">Same family</button><button class="sm" data-act="pchk" data-id="${a.id}" data-k="new">New resident, update register</button><button class="sm" data-act="pchk" data-id="${a.id}" data-k="ok">Accept, no change</button></div></div>`).join('')||'<p class="mute">Nothing waiting.</p>'}`}
+const _ap0=V.approvals;V.approvals=()=>_ap0().replace('<h1>Approvals</h1>','<h1>Approvals</h1>'+payerSec());
+
+
+/* ===== Live mode: Firebase sign-in, shared data, office alerts ===== */
+/* Officials are listed in Firestore staff/{google-email}; the first Admin is added once in the Firebase console. */
+let MODE='boot',FBU=null,unsubs=[],LS={},PUBJ='',UPUB={},DPUB={},SPUB={},MP={pub:null,unit:null,subs:[]},base=null,pubT=null,stReady=false,stEmpty=false,pendR=false,seenSub=new Set();
+let NEWQ=[];try{NEWQ=JSON.parse(localStorage.getItem('rwa-newq')||'[]')}catch(e){}
+const keepNQ=()=>{try{localStorage.setItem('rwa-newq',JSON.stringify(NEWQ.slice(0,50)))}catch(e){}};
+const IMGC={},IMGUP=new Set(),IMGWANT=new Set();
+const LOCALK=['device','tips','nread'];
+function emptyS(){const s=seed();s.units=[];s.payments=[];s.ledger=[];s.cheques=[];s.users=[];s.notices=[];return s}
+function hsh(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(36)+(h1>>>0).toString(36)}
+function dehyd(o,ops){if(typeof o==='string'){if(o.length>3000&&o.startsWith('data:image')){const id=hsh(o);IMGC[id]=o;if(!IMGUP.has(id)){IMGUP.add(id);ops.push(['set','img/'+id,{d:o}])}return 'fbimg:'+id}return o}
+  if(Array.isArray(o))return o.map(x=>dehyd(x,ops));if(o&&typeof o==='object'){const r={};for(const k in o){if(k[0]!=='_')r[k]=dehyd(o[k],ops)}return r}return o}
+const PX='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+function hyd(o){if(typeof o==='string'){if(o.startsWith('fbimg:')){const id=o.slice(6);IMGUP.add(id);if(IMGC[id])return IMGC[id];wantImg(id);return PX}return o}
+  if(Array.isArray(o))return o.map(hyd);if(o&&typeof o==='object'){const r={};for(const k in o)r[k]=hyd(o[k]);return r}return o}
+let imgT=null;function wantImg(id){if(IMGWANT.has(id))return;IMGWANT.add(id);FB.get('img/'+id).then(d=>{if(d&&d.d){IMGC[id]=d.d;clearTimeout(imgT);imgT=setTimeout(rebuild,300)}}).catch(()=>{})}
+function rebuild(){if(MODE==='official'){for(const k in RAWST)S[k]=hyd(RAWST[k]);softRender()}else if(MODE==='member'){memberBuild();softRender()}}
+function softRender(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)||document.querySelector('#modal .ovl')){pendR=true;return}pendR=false;render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pendR&&!document.querySelector('#modal .ovl'))softRender()},400));
+const isAdm=()=>me&&me.role==='admin';
+function stop(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[]}
+const say=t=>toast(t);
+
+/* --- save: publish changes shortly after each change --- */
+function scheduleSave(){try{localStorage.setItem(KEY+'-local',JSON.stringify({device:S.device,tips:S.tips,nread:S.nread}))}catch(e){}clearTimeout(pubT);pubT=setTimeout(()=>{(MODE==='official'?pubOfficial():MODE==='member'?pubMember():Promise.resolve()).catch(e=>{console.error(e);say('Could not save to the RWA server. Check your internet.')})},600)}
+function localBits(s){try{const o=JSON.parse(localStorage.getItem(KEY+'-local')||'{}');LOCALK.forEach(k=>{if(o[k])s[k]=o[k]})}catch(e){}return s}
+
+/* --- keys a member may sign in with, per home --- */
+const p91=v=>v&&String(v).replace(/\D/g,'').length>=10?'+91'+String(v).replace(/\D/g,'').slice(-10):'';
+const mails=v=>String(v||'').toLowerCase().split(/[\s,;\/]+/).filter(x=>x.includes('@'));
+function unitKeys(u){const k=new Set();(u.phones||[]).concat([u.phone,u.tphone]).forEach(p=>{const x=p91(p);if(x)k.add(x)});mails(u.email).forEach(e=>k.add(e));
+  S.users.filter(x=>x.role==='member'&&x.unit===u.id).forEach(x=>{const a=p91(x.phone);if(a)k.add(a);mails(x.email).forEach(e=>k.add(e))});return [...k]}
+
+/* --- officials: whole register in st/*, member views in units/*, sign-in lookups in dir/* --- */
+const RAWST={};let STC={};
+const skelOf=()=>S.units.map(u=>({id:u.id,street:u.street,house:u.house,suffix:u.suffix,floor:u.floor,part:u.part,disp:u.disp,use:u.use,status:u.status==='Vacant'?'Vacant':''}));
+const pubOf=()=>({settings:S.settings,funds:S.funds,notices:S.notices,contacts:S.contacts,skel:skelOf()});
+const viewOf=u=>({u,pays:S.payments.filter(p=>p.unit===u.id),comps:S.complaints.filter(c=>c.unit===u.id)});
+async function pubOfficial(){if(!stReady||stEmpty)return;const ops=[];
+  for(const k of Object.keys(S)){if(LOCALK.includes(k))continue;const j=JSON.stringify(dehyd(S[k],ops));if(j!==LS[k]){LS[k]=j;RAWST[k]=JSON.parse(j);const n=Math.ceil(j.length/700000)||1;for(let i=0;i<n;i++)ops.push(['set','st/'+k+(i?'__'+i:''),{n,i,v:j.slice(i*700000,(i+1)*700000)}])}}
+  const pj=JSON.stringify(dehyd(pubOf(),ops));if(pj!==PUBJ){PUBJ=pj;ops.push(['set','pub/app',{v:pj}])}
+  const dirNow={};
+  S.units.forEach(u=>{const keys=unitKeys(u);const vj=JSON.stringify(dehyd(viewOf(u),ops));const kj=keys.join('|');
+    if(UPUB[u.id]!==vj+kj){UPUB[u.id]=vj+kj;ops.push(['set','units/'+u.id,{keys,v:vj}])}
+    keys.forEach(k=>{const usr=S.users.find(x=>x.role==='member'&&x.unit===u.id&&(p91(x.phone)===k||mails(x.email).includes(k)));const t=u.tphone&&p91(u.tphone)===k;dirNow[k]={unit:u.id,name:usr?usr.name:(t?u.tenant:u.owner)||'Resident',title:usr?usr.title:(t?'Member (tenant)':'Member')}})});
+  for(const k in dirNow){const j=JSON.stringify(dirNow[k]);if(DPUB[k]!==j){DPUB[k]=j;ops.push(['set','dir/'+k,dirNow[k]])}}
+  if(isAdm()){const now={};S.users.filter(u=>u.role!=='member'&&u.email).forEach(u=>{now[u.email.toLowerCase()]={role:u.role,name:u.name,title:u.title||'',term:u.term||''}});
+    for(const e in now){const j=JSON.stringify(now[e]);if(SPUB[e]!==j){SPUB[e]=j;ops.push(['set','staff/'+e,now[e]])}}
+    for(const e in SPUB){if(!now[e]&&SPUB[e]!=='gone'){SPUB[e]='gone';ops.push(['del','staff/'+e])}}}
+  if(ops.length)await FB.batch(ops)}
+function stIn(docs){STC={};docs.forEach(d=>{const k=d.id.split('__')[0];(STC[k]=STC[k]||[])[d.i||0]=d});let ch=false;
+  for(const k in STC){const parts=STC[k];if(parts.length<((parts[0]&&parts[0].n)||1)||[...parts].some(x=>!x))continue;const j=parts.map(x=>x.v).join('');if(j!==LS[k]){LS[k]=j;RAWST[k]=JSON.parse(j);S[k]=hyd(RAWST[k]);ch=true}}
+  stEmpty=!docs.length;const first=!stReady;stReady=true;
+  if(first&&!stEmpty){S.users.filter(u=>u.role!=='member'&&u.email).forEach(u=>{SPUB[u.email.toLowerCase()]=JSON.stringify({role:u.role,name:u.name,title:u.title||'',term:u.term||''})});
+    const ops=[];PUBJ=JSON.stringify(dehyd(pubOf(),ops));S.units.forEach(u=>{UPUB[u.id]=JSON.stringify(dehyd(viewOf(u),ops))+unitKeys(u).join('|')})}
+  if(ch||first)softRender()}
+function subsIn(docs){let n=0;const done=[];
+  docs.forEach(d=>{if(d.done||seenSub.has(d.id))return;seenSub.add(d.id);let x;try{x=JSON.parse(d.data)}catch(e){done.push(d.id);return}x=hyd(x);
+    if(d.kind==='pay'){const p=x;delete p.ck;delete p.check;p.id=S.seq++;p.src='app';p.sid=d.id;if(p.status==='confirmed'){p.status='pending';confirmPay(p)}
+      if(p.utr&&S.payments.some(q=>q.utr===p.utr))p.dupe=true;S.payments.push(p);const u=U(p.unit);
+      const t=`${inr(p.amount)} by ${p.mode} from ${u?u.disp:'a member'}${p.status==='confirmed'?' · receipt '+p.rno:' · waiting for bank check'}`;NEWQ.unshift({t,at:new Date().toLocaleString('en-IN'),sid:d.id});n++;notify('New payment',t)}
+    else if(d.kind==='comp'){const c=x;const o=S.complaints.find(y=>y.fid&&y.fid===c.fid);if(o){const seen=new Set((o.notes||[]).map(z=>JSON.stringify(z)));o.notes=o.notes||[];(c.notes||[]).forEach(z=>{if(!seen.has(JSON.stringify(z)))o.notes.push(z)})}else{c.id=S.seq++;c.no='C-'+String(S.cseq=(S.cseq||0)+1).padStart(4,'0');S.complaints.push(c);NEWQ.unshift({t:'Complaint '+c.no+': '+(c.cat||'')+' · '+(U(c.unit)?U(c.unit).disp:''),at:new Date().toLocaleString('en-IN'),sid:d.id});n++;notify('New complaint',c.cat||'')}}
+    else if(d.kind==='appr'){x.id=S.seq++;S.approvals.push(x)}
+    else if(d.kind==='register'){const nu=x.user;if(!S.users.some(u=>u.role==='member'&&((nu.phone&&u.phone===nu.phone)||(nu.email&&u.email===nu.email))))S.users.push(nu);if(x.appr){x.appr.id=S.seq++;S.approvals.push(x.appr)}NEWQ.unshift({t:'New resident joined: '+nu.name,at:new Date().toLocaleString('en-IN'),sid:d.id});n++;notify('New resident',nu.name)}
+    else if(d.kind==='unit'){const u=U(x.id);if(u){for(const k in x){if(!['id','owner','status','street','house','suffix','floor','part','disp','use','memberNo'].includes(k))u[k]=x[k]}}}
+    done.push(d.id)});
+  if(done.length){keepNQ();FB.batch(done.map(id=>['upd','sub/'+id,{done:true}])).catch(()=>{});render()}
+  if(n)say(n===1?NEWQ[0].t:n+' new items from members')}
+function notify(t,b){try{if('Notification' in window&&Notification.permission==='granted'&&document.hidden)new Notification(t,{body:b,icon:'icons/icon-192.png'})}catch(e){}}
+
+/* --- members: own home + settings; changes go to the office as submissions --- */
+function memberBuild(){const P=MP.pub;if(!P)return;const s=emptyS();s.settings=P.settings;s.funds=P.funds||s.funds;s.notices=P.notices||[];s.contacts=P.contacts||s.contacts;
+  s.units=(P.skel||[]).map(x=>({...x,owner:'',tenant:'',phone:'',phones:[],email:'',family:[],status:x.status||'Owner-occupied'}));
+  if(MP.unit&&s.units[MP.unit.u.id]){s.units[MP.unit.u.id]=MP.unit.u;s.payments=(MP.unit.pays||[]).slice();s.complaints=(MP.unit.comps||[]).slice()}
+  MP.subs.filter(d=>!d.done).forEach(d=>{let x;try{x=JSON.parse(d.data)}catch(e){return}
+    if(d.kind==='pay'){if(!s.payments.some(p=>p.sid===d.id))s.payments.push({...x,sid:d.id})}
+    else if(d.kind==='comp'){const i=s.complaints.findIndex(c=>c.fid===x.fid);if(i>=0)s.complaints[i]=x;else s.complaints.push(x)}
+    else if(d.kind==='unit'&&s.units[x.id])s.units[x.id]=x});
+  s.seq=9e8+Math.floor(Math.random()*1e7);S=hyd(localBits(s));
+  base={pays:new Set(S.payments.map(p=>p.id)),comps:Object.fromEntries(S.complaints.map(c=>[c.fid||('o'+c.id),JSON.stringify(c)])),appr:S.approvals.length,unit:me&&me.unit!=null&&S.units[me.unit]?JSON.stringify(S.units[me.unit]):''}}
+async function pubMember(){if(!base||!me)return;const ops=[],subs=[];
+  const add=(kind,data)=>{const id=FB.newId();subs.push(['set','sub/'+id,{uid:FBU.uid,kind,unit:me.unit==null?null:me.unit,who:me.name||'',data:JSON.stringify(dehyd(data,ops)),done:false,at:FB.ts()}]);return id};
+  S.payments.forEach(p=>{if(!base.pays.has(p.id)){base.pays.add(p.id);p.sid=add('pay',p)}});
+  S.complaints.forEach(c=>{if(!c.fid&&!base.comps['o'+c.id])c.fid=FB.newId();const k=c.fid||('o'+c.id),j=JSON.stringify(c);if(base.comps[k]!==j){base.comps[k]=j;add('comp',c)}});
+  S.approvals.slice(base.appr).forEach(a=>add('appr',a));base.appr=S.approvals.length;
+  if(me.unit!=null&&S.units[me.unit]){const j=JSON.stringify(S.units[me.unit]);if(base.unit&&j!==base.unit)add('unit',S.units[me.unit]);base.unit=j}
+  if(ops.length||subs.length)await FB.batch(ops.concat(subs))}
+
+/* --- sign-in routing --- */
+async function routeUser(user){stop();FBU=user;stReady=false;stEmpty=false;LS={};MP={pub:null,unit:null,subs:[]};base=null;seenSub=new Set();
+  if(!user){MODE='out';me=null;S=localBits(emptyS());L={stage:'id',id:'',err:L&&L.err||''};render();return}
+  MODE='boot';render();
+  const email=(user.email||'').toLowerCase(),phone=user.phoneNumber||'';
+  try{
+    let st=null;if(email){try{st=await FB.get('staff/'+email)}catch(e){}}
+    if(st){if(st.role!=='admin'&&st.term&&st.term<today()){L={stage:'id',id:'',err:'Your term has ended. Ask the Admin.'};await FB.signOut();return}
+      MODE='official';me={email,name:st.name||user.displayName||email,role:st.role,title:st.title||ROLE[st.role],term:st.term||'',unit:null};view='';S=localBits(emptyS());
+      unsubs.push(FB.watchCol('st',stIn,e=>{say('Cannot read the register: '+(e.code||e.message))}));
+      unsubs.push(FB.watchWhere('sub','done','==',false,subsIn,()=>{}));
+      if('Notification' in window&&Notification.permission==='default')setTimeout(()=>{try{Notification.requestPermission()}catch(e){}},4000);
+      render();return}
+    const key=phone||email;let d=null;try{d=await FB.get('dir/'+key)}catch(e){}
+    MODE='member';me=null;
+    unsubs.push(FB.watchWhere('sub','uid','==',user.uid,docs=>{MP.subs=docs;if(!me){const r=docs.find(x=>x.kind==='register');if(r){try{me={...JSON.parse(r.data).user}}catch(e){}}}afterMember()},()=>{}));
+    unsubs.push(FB.watchDoc('pub/app',v=>{MP.pub=v?JSON.parse(v.v):null;afterMember()},e=>say('Cannot load: '+(e.code||e.message))));
+    if(d){me={email,phone:phone.slice(-10),name:d.name||user.displayName||'Resident',role:'member',title:d.title||'Member',unit:d.unit,term:''};
+      unsubs.push(FB.watchDoc('units/'+d.unit,v=>{MP.unit=v?JSON.parse(v.v):null;afterMember()},()=>{}))}
+    else{L={stage:'register',id:phone?phone.slice(-10):email,err:''}}
+    render()}catch(e){console.error(e);say('Sign-in problem: '+(e.code||e.message))}}
+function afterMember(){if(!MP.pub){render();return}memberBuild();if(me&&L.stage==='register')L={stage:'id',id:'',err:''};softRender()}
+function fbStart(){if(!window.FB||FB.missing){MODE='nocfg';render();return}FB.onAuth(routeUser)}
+
+/* --- screens --- */
+const _vLoginL=vLogin;
+vLogin=function(){const wait=t=>`${hdr('')}<div class="card" style="max-width:520px;margin:40px auto;text-align:center"><p>${t}</p></div>`;
+  if(MODE==='boot')return wait('Loading…');
+  if(MODE==='nocfg')return wait('Almost ready: the RWA server details (config.js) are not added yet.');
+  if(MODE==='member'&&L.stage==='register'&&!MP.pub)return wait('Loading…');
+  if(MODE==='member'&&L.stage!=='register'&&!me)return wait('Loading…');
+  let b='';const st=L.stage;
+  if(st==='id')b=`<h1>Sign in or join</h1><p class="mute">Residents: your mobile number and an OTP by SMS.</p>
+   <form data-form="lid" style="margin-top:16px"><label>Mobile number<div class="row" style="flex-wrap:nowrap;gap:6px"><span style="padding:12px 2px;font-weight:600">+91</span><input id="lidv" inputmode="tel" autocomplete="tel-national" maxlength="10" value="${esc(L.id&&!L.id.includes('@')?L.id:'')}" required></div></label><p class="err">${esc(L.err)}</p><button class="pri" id="otpbtn" style="width:100%" ${L.busy?'disabled':''}>${L.busy?'Sending OTP…':'Send OTP'}</button></form>
+   <div class="row" style="margin:14px 0;justify-content:center"><span class="small mute">or</span></div>
+   <button style="width:100%" data-act="gsign">Sign in with Google</button><p class="small mute" style="margin-top:8px">Office bearers, staff and the Admin sign in with Google.</p>`;
+  else if(st==='otp')b=`<h1>Enter OTP</h1><p class="mute">We sent a 6-digit OTP by SMS to +91 ${esc(mask(L.id))}.</p>
+   <form data-form="otp"><label>OTP<input id="otpv" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></label><p class="err">${esc(L.err)}</p><button class="pri" style="width:100%" ${L.busy?'disabled':''}>${L.busy?'Checking…':'Sign in'}</button></form>
+   <div class="row" style="margin-top:10px"><button class="sm" data-act="lback">Change number</button></div>`;
+  else return _vLoginL();
+  return `${hdr(installBtn())}<main class="login"><div class="card">${b}</div><div>${loginSide()}</div></main>`};
+loginSide=function(){return `<div class="card"><h2>Pay your RWA fee in 3 steps</h2><ol style="padding-left:20px;margin:0"><li><b>Sign in</b> with your mobile number and the OTP</li><li><b>Choose</b> 3, 6, 9 or 12 months</li><li><b>Pay by UPI</b> straight to the RWA bank account</li></ol></div>
+  <div class="card" style="margin-top:16px"><h3>Put the app on your phone</h3><p class="small">${isIOS()?'In Safari, tap Share, then <b>Add to Home Screen</b>.':'Tap <b>Install app</b> at the top, or in Chrome open the ⋮ menu and choose <b>Install app</b> / <b>Add to Home screen</b>.'}</p></div>`};
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
+let IPROMPT=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();IPROMPT=e;softRender()});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function installBtn(){return IPROMPT&&!standalone()?'<button class="sm" data-act="install">Install app</button>':''}
+const _hdrL=hdr;hdr=function(right){const ic=S&&S.settings&&S.settings.icon;let h=_hdrL((MODE==='official'?bell():'')+(me?installBtn():'')+right);h=h.replace('<div class="org">',`<img src="${esc(ic||'icons/icon-192.png')}" alt="" style="width:52px;height:52px;border-radius:12px;flex:none;margin-right:12px"><div class="org">`);return h};
+function applyIcon(){const ic=S&&S.settings&&S.settings.icon;[['icon','icons/icon-192.png'],['apple-touch-icon','icons/apple-touch-icon.png']].forEach(([r,d])=>{let l=document.querySelector(`link[rel="${r}"]`);if(!l){l=document.createElement('link');l.rel=r;document.head.appendChild(l)}const want=ic||d;if(l.getAttribute('href')!==want)l.href=want})}
+function bell(){const n=NEWQ.filter(x=>!x.seen).length;return `<button class="sm ${n?'pri':''}" data-act="bell" aria-label="New from members">${n?'🔔 '+n+' new':'🔔'}</button>`}
+
+/* icon and register tools for the Admin */
+function squareIcon(file,size){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');const s=Math.min(im.width,im.height);g.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,size,size);res(c.toDataURL('image/png'))};im.onerror=()=>res(null);im.src=r.result};r.readAsDataURL(file)})}
+function iconCard(){const ic=S.settings.icon;return `<div class="card" style="margin-top:16px"><h2>App icon</h2><div class="row" style="align-items:center;gap:16px"><img src="${esc(ic||'icons/icon-192.png')}" alt="Current app icon" style="width:96px;height:96px;border-radius:20px;border:1px solid var(--line)"><div style="flex:1;min-width:220px"><p class="small">Shown at the top of the app and in the browser tab for everyone. Use a square picture, at least 512 × 512.</p>
+  <label>Upload a new icon<input type="file" accept="image/*" data-act-input="iconUp"></label><div class="row">${ic?'<button class="sm" data-act="iconReset">Use the standard icon</button>':''}<button class="sm" data-act="iconDl">Download icon files</button></div>
+  <p class="small mute">The icon on phones' home screens comes from the files in the app's GitHub folder (icons/). After changing it here, download the icon files and replace them there (or ask Claude), so new installs get it too.</p></div></div></div>`}
+function importCard(){return `<div class="card" style="margin-top:16px"><h2>Member register</h2><p class="small">${S.units.length} homes in the register. To load or replace the register from a file prepared by Claude (.json), pick it here.</p><label>Import register file<input type="file" accept=".json,application/json" data-act-input="regImp"></label></div>`}
+function importReg(o){if(!o||!Array.isArray(o.units))throw new Error('Not a register file');
+  S.units=o.units.map((r,i)=>({id:i,street:r[0],house:r[1],suffix:r[2],floor:r[3],part:r[4],disp:r[5],status:'Owner-occupied',use:r[10],owner:r[6],tenant:'',phone:r[7][0]||'',phones:r[7],email:r[8],memberNo:r[9],family:[]}));
+  const byMn={};S.units.forEach(u=>{if(u.memberNo&&byMn[u.memberNo]==null)byMn[u.memberNo]=u.id});S.payments=S.payments.filter(p=>!p.legacy);
+  (o.hist||[]).forEach(h=>{const uid=byMn[h.mn];if(uid==null)return;S.payments.push({year:2024,legacy:true,ck:1,id:S.seq++,unit:uid,type:'fee',months:12,amount:null,mode:'',utr:'',date:h.date,status:'confirmed',payer:h.name,ptype:'',rno:'2024/'+h.rno,url:h.url})});
+  log('Member register imported: '+S.units.length+' homes');render();return S.units.length}
+window.RWA_IMPORT=o=>{if(MODE!=='official'||!isAdm())throw new Error('Sign in as Admin first');if(stEmpty)throw new Error('Create the database first');return importReg(o)};
+
+Object.assign(A,{
+ gsign:async()=>{try{await FB.google()}catch(e){if(e&&e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request'){L.err=fbErr(e);render()}}},
+ install:async()=>{if(!IPROMPT)return;IPROMPT.prompt();try{await IPROMPT.userChoice}catch(e){}IPROMPT=null;render()},
+ logout:async()=>{modal('');try{await FB.signOut()}catch(e){}scrollTo(0,0)},
+ lback:()=>{L={stage:'id',id:L.id||'',err:''};render()},
+ bell:()=>{const q=NEWQ.slice(0,30);NEWQ.forEach(x=>x.seen=true);keepNQ();render();modal(`<h2>New from members</h2>${q.length?`<ul style="padding-left:20px">${q.map(x=>`<li style="margin:6px 0">${esc(x.t)}<br><span class="small mute">${esc(x.at)}</span></li>`).join('')}</ul>`:'<p class="mute">Nothing new yet. Payments and complaints from members appear here as they come in.</p>'}<div class="row"><button class="pri" data-act="close">OK</button></div>`)},
+ iconReset:()=>{delete S.settings.icon;log('App icon reset');render();applyIcon();toast('Standard icon back')},
+ iconDl:async()=>{const ic=S.settings.icon;if(!ic){const a=document.createElement('a');a.href='icons/icon-512.png';a.download='icon-512.png';a.click();return}
+   for(const s of [192,512]){const im=new Image();await new Promise(r=>{im.onload=r;im.src=ic});const c=document.createElement('canvas');c.width=c.height=s;c.getContext('2d').drawImage(im,0,0,s,s);const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='icon-'+s+'.png';a.click()}},
+ setup:async()=>{if(!isAdm())return;const s=seed();s.users=[{email:me.email,pass:'',name:me.name,role:'admin',title:'Admin',unit:null,term:''}];
+   s.notices=[{id:s.seq++,date:today(),title:'Membership can now be paid in the app',text:'Dear residents, you can now pay your membership in this app by UPI, bank transfer or cheque. Receipts come in the app. For help, tap Ask for help or call the office.',aud:'all',until:'',pin:true,by:'RWA office'}];
+   S=localBits(s);stEmpty=false;await pubOfficial();render();toast('Database created. Now import the member register in Settings.')}
+});
+Object.assign(F,{
+ lid:async f=>{const v=String(f.querySelector('#lidv').value).replace(/\D/g,'').slice(-10);if(v.length!==10){L.err='Enter your 10-digit mobile number.';render();return}
+   L={stage:'id',id:v,err:'',busy:true};render();try{await FB.sendOtp('+91'+v,'otpbtn');L={stage:'otp',id:v,err:''}}catch(e){L={stage:'id',id:v,err:fbErr(e)}}render()},
+ otp:async f=>{const c=f.querySelector('#otpv').value.trim();if(!/^\d{6}$/.test(c)){L.err='The OTP has 6 digits.';render();return}L.busy=true;render();try{await FB.confirmOtp(c)}catch(e){L.busy=false;L.err=fbErr(e);render()}}
+});
+function fbErr(e){const c=(e&&e.code)||'';return ({'auth/invalid-phone-number':'That mobile number does not look right.','auth/too-many-requests':'Too many tries. Please wait a while and try again.','auth/invalid-verification-code':'That OTP is not right. Try again.','auth/code-expired':'The OTP has expired. Go back and send a new one.','auth/billing-not-enabled':'SMS OTP is not switched on yet for the RWA (the Firebase account needs billing). Use Google sign-in or a test number.','auth/quota-exceeded':'Today\'s SMS limit is reached. Try Google sign-in or try tomorrow.','auth/captcha-check-failed':'The security check failed. Reload the page and try again.','auth/unauthorized-domain':'This web address is not yet allowed in Firebase (Authorized domains).','auth/operation-not-allowed':'This sign-in method is not switched on in Firebase yet.','auth/popup-blocked':'The sign-in window was blocked. Allow pop-ups and try again.','auth/network-request-failed':'No internet connection.'})[c]||('Sign-in failed'+(c?' ('+c+')':'')+'. Try again.')}
+
+/* register: no OTP step any more (already signed in) */
+const _regL=F.reg;F.reg=f=>{_regL(f);if(L.stage!=='otp'||!L.newUser)return;const nu=L.newUser,ap=L.newAppr;nu.email=nu.email||(FBU.email||'').toLowerCase();
+  const id=FB.newId();FB.batch([['set','sub/'+id,{uid:FBU.uid,kind:'register',unit:nu.unit,who:nu.name,data:JSON.stringify({user:nu,appr:ap}),done:false,at:FB.ts()}]]).then(()=>toast('Welcome! You can pay right away.')).catch(e=>say('Could not send: '+(e.code||e.message)));
+  me={...nu};L={stage:'id',id:'',err:''};view='';MP.subs=MP.subs.concat([{id,kind:'register',data:'{}',done:false}]);memberBuild();render()};
+
+/* settings extras for the Admin */
+const _setL=V.settings;V.settings=()=>_setL()+(isAdm()?iconCard()+importCard():'');
+const _dashL=V.dash;V.dash=()=>(stReady&&stEmpty&&isAdm()?`<div class="card"><h2>Set up the RWA database</h2><p>The shared database is empty. Create it once; then import the member register in Settings.</p><button class="pri" data-act="setup">Create the database</button></div>`:(!stReady?'<p class="note">Loading the register…</p>':''))+(stReady&&!stEmpty&&!S.units.length&&isAdm()?'<p class="note">No homes yet. Go to Settings and import the member register.</p>':'')+_dashL();
+document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.dataset)return;
+  if(t.dataset.actInput==='iconUp'&&t.files[0]){const big=await squareIcon(t.files[0],512);if(!big){toast('Could not open that picture');return}S.settings.icon=await new Promise(r=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=192;c.getContext('2d').drawImage(im,0,0,192,192);r(c.toDataURL('image/png'))};im.src=big});log('App icon changed');render();applyIcon();toast('Icon changed for everyone')}
+  if(t.dataset.actInput==='regImp'&&t.files[0]){try{const n=importReg(JSON.parse(await t.files[0].text()));toast(n+' homes loaded')}catch(err){toast('That file could not be read: '+err.message)}}},true);
+
+/* downloads outside Claude: plain browser download */
+saveFile=async function(filename,data){try{const b=data instanceof Blob?data:new Blob([data],{type:/\.csv$/.test(filename)?'text/csv':'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Saved '+filename)}catch(e){toast('Download failed')}};
+
+if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+const _renderL=render;render=function(){if(me&&MODE==='member'&&(!MP.pub||(me.unit!=null&&!S.units[me.unit]))){document.getElementById('app').innerHTML=`${hdr('')}<div class="card" style="max-width:520px;margin:40px auto;text-align:center"><p>Loading your home…</p></div>`;return}return _renderL()};
+S=localBits(emptyS());
+if(window.FB)fbStart();else addEventListener('fb-ready',fbStart,{once:true});
+render();
+
+}
+</script>
+</body>
+</html>
